@@ -1,88 +1,107 @@
 import {useMemo, useState} from 'react';
-import {kst, num, toObj, useData} from './lib.js';
-import {DailyChart, DueChart, MonthChart, PriorityBar, Table, Wait} from './parts.jsx';
+import {days, kst, num, pct, target, toObj, today, useData} from './lib.js';
+import {DailyChart, DueChart, Matrix, MonthChart, Panel, PriorityBars, Rank, Seg, Table, Wait} from './parts.jsx';
 
-const STATE = {ok: '정상', stale: '직전 데이터 사용', missing: '수집 전'};
+const STATE = {ok: '정상', stale: '직전 데이터', missing: '수집 전'};
+const q = encodeURIComponent;
 
 export function Sources({sources}) {
   return (
-    <div className="scroll"><table className="plain">
-      <thead><tr><th scope="col">소스</th><th scope="col">상태</th><th scope="col">자료 기준</th><th scope="col">마지막 수집</th></tr></thead>
-      <tbody>{sources.map((s) => (
-        <tr key={s.id}><th scope="row">{s.name}</th><td><span className={`st ${s.state}`}>{STATE[s.state]}</span></td>
-          <td className="n">{s.asOf ? (s.asOf.length === 10 ? s.asOf : kst(s.asOf)) : ''}</td><td className="n">{kst(s.fetchedAt)}</td></tr>
-      ))}</tbody>
-    </table></div>
+    <ul className="src">{sources.map((s) => (
+      <li key={s.id}><b>{s.name}</b><span className={`st ${s.state}`}>{STATE[s.state]}</span>
+        <small className="n">{s.fetchedAt ? `${kst(s.fetchedAt)} 수집` : '아직 받은 자료 없음'}</small></li>
+    ))}</ul>
   );
+}
+
+function Kpi({href, label, value, unit = '건', note, tone = ''}) {
+  return <a className={`kpi ${tone}`} href={href}><span>{label}</span><b className="n">{num(value)}<i>{unit}</i></b><small>{note}</small></a>;
 }
 
 export default function Dashboard() {
   const {data: d, error} = useData('dash.json');
   const [span, setSpan] = useState(30);
-  const v = useMemo(() => d && {
-    queue: d.queue.map((r) => toObj(d.cols, r)), kev: d.kevRecent.map((r) => toObj(d.cols, r)),
-    watch: d.watch.map((r) => toObj(d.cols, r)),
+  const [tab, setTab] = useState('kev');
+  const v = useMemo(() => {
+    if (!d) return null;
+    const o = (r) => toObj(d.cols, r);
+    // 오늘(UTC)은 집계 중이므로 어제까지 7일과 그 전 7일을 비교한다
+    const full = d.daily.slice(0, -1), sum = (a) => a.reduce((n, x) => n + x[1], 0);
+    const w1 = sum(full.slice(-7)), w0 = sum(full.slice(-14, -7));
+    const queue = d.queue.map(o), t = today();
+    return {queue, kev: d.kevRecent.map(o), watch: d.watch.map(o), rising: d.rising.map(([diff, was, r]) => ({diff, was, ...o(r)})),
+      w1, w0, diff: w0 ? Math.round(((w1 - w0) / w0) * 100) : null,
+      soon: queue.filter((r) => { const n = days(t, r.due); return n >= 0 && n <= 3; }).length};
   }, [d]);
   if (!d) return <Wait error={error} />;
-  const t = d.totals, pr = d.priority;
-  const maxV = Math.max(...d.vendors.map((x) => x[1]), 1);
+  const t = d.totals, pr = d.priority, ok = d.sources.filter((s) => s.state === 'ok').length;
   return (
-    <>
-      <section className="lead">
+    <div className="dash">
+      <div className="title">
         <h1>지금 조치할 취약점</h1>
-        <p>최근 {d.days}일 동안 공개된 CVE {num(t.window)}건 가운데 실제 악용이 확인된 것은 <b>{num(pr[0])}건</b>, 악용 가능성이 높아 이어서 볼 것은 <b>{num(pr[1])}건</b>이다.</p>
-        <p className="stamp">{kst(d.generatedAt)} 갱신</p>
-      </section>
+        <p><span className={`st ${ok === d.sources.length ? 'ok' : 'stale'}`}>소스 {d.sources.length}개 중 {ok}개 정상</span><span>{kst(d.generatedAt)} 갱신</span></p>
+      </div>
 
-      <section aria-labelledby="h-due">
-        <div className="sec"><h2 id="h-due">KEV 조치 기한</h2>
-          <p>실제 악용이 확인돼 CISA가 기한을 정한 취약점이다. 막대는 등재일부터 기한까지다. 기한은 미국 연방기관 기준이며, 국내 조직에는 긴급도를 가늠하는 참고값이다.</p></div>
-        {v.queue.length ? <DueChart rows={v.queue} /> : <p className="dim">최근 2주 안에 기한이 있는 항목이 없다.</p>}
-      </section>
+      <div className="kpis">
+        <Kpi tone="t1" href="#/list?pri=1&days=90" label="실제 악용 확인" value={pr[0]} note={`최근 ${d.days}일 공개 CVE`} />
+        <Kpi tone="t2" href="#/list?pri=2&days=90" label="악용 가능성 높음" value={pr[1]} note={`최근 ${d.days}일 공개 CVE`} />
+        <Kpi href="#/list?kev=1&sort=added" label="3일 안에 조치 기한" value={v.soon} note="KEV, 오늘 포함" />
+        <Kpi href="#/list?kev=1&sort=added" label="KEV 신규 등재" value={t.kev7} note={`최근 7일, 직전 7일 ${num(t.kev7prev)}건`} />
+        <Kpi href="#/list?all=1&sort=pub" label="신규 CVE" value={v.w1} note={v.diff == null ? '어제까지 7일' : `어제까지 7일, 전주보다 ${Math.abs(v.diff)}% ${v.diff < 0 ? '감소' : '증가'}`} />
+        <Kpi href="#/list?all=1&days=90" label="살펴본 CVE" value={t.window} note={`최근 ${d.days}일 공개분 전체`} />
+      </div>
 
-      <section aria-labelledby="h-pri">
-        <div className="sec"><h2 id="h-pri">최근 {d.days}일 CVE의 우선순위</h2><p><a href="#/criteria">산정 기준</a>에 따라 다섯 단계로 나눴다. 이름을 누르면 해당 목록이 열린다.</p></div>
-        <PriorityBar counts={pr} total={t.window} />
-      </section>
-
-      <section aria-labelledby="h-watch">
-        <div className="sec"><h2 id="h-watch">악용 확인 전에 먼저 볼 것</h2><p>아직 KEV에 없지만 EPSS와 공개 PoC 여부로 볼 때 악용 가능성이 높은 최근 CVE다.</p></div>
-        <Table rows={v.watch.slice(0, 6)} />
-        <a className="more" href="#/list?pri=2&days=90">우선 등급 {num(pr[1])}건 모두 보기</a>
-      </section>
-
-      <section aria-labelledby="h-new">
-        <div className="sec"><h2 id="h-new">하루 신규 CVE</h2>
-          <p>최근 7일 동안 {num(t.new7)}건이 공개됐다. 날짜는 UTC 기준이며 마지막 날은 집계 중이다.</p>
-          <div className="seg" role="group" aria-label="기간">
-            {[30, 90].map((n) => <button type="button" key={n} aria-pressed={span === n} onClick={() => setSpan(n)}>{n}일</button>)}
-          </div></div>
+      <Panel id="h-new" className="w6" title="하루 신규 CVE" note="공개일 UTC 기준, 마지막 날은 집계 중"
+        side={<Seg label="기간" value={span} options={[[30, '30일'], [90, '90일']]} onChange={setSpan} />}>
         <DailyChart key={span} daily={d.daily.slice(-span)} />
-      </section>
+      </Panel>
+      <Panel id="h-kevm" className="w3" title="월별 KEV 등재" note={`전체 ${num(t.kev)}건, 이번 달은 집계 중`}>
+        <MonthChart data={d.kevMonthly} />
+      </Panel>
+      <Panel id="h-ven" className="w3" title="KEV에 많이 오른 벤더" note={`최근 ${d.days}일 ${num(t.kev90)}건 기준`}>
+        <Rank rows={d.vendors.slice(0, 6)} to={(n) => `#/list?kev=1&sort=added&q=${q(n)}`} />
+      </Panel>
 
-      <div className="two">
-        <section aria-labelledby="h-kevm">
-          <div className="sec"><h2 id="h-kevm">월별 KEV 등재</h2><p>전체 {num(t.kev)}건, 최근 7일 {num(t.kev7)}건. 이번 달은 집계 중이다.</p></div>
-          <MonthChart data={d.kevMonthly} />
-        </section>
-        <section aria-labelledby="h-ven">
-          <div className="sec"><h2 id="h-ven">KEV에 많이 오른 벤더</h2><p>최근 {d.days}일 등재 건수. 제품 점유율과 점검 강도의 영향도 받는다.</p></div>
-          <ul className="vend">{d.vendors.map(([name, n]) => (
-            <li key={name}><a href={`#/list?kev=1&sort=added&q=${encodeURIComponent(name)}`}>{name}</a><i style={{width: `${(n / maxV) * 100}%`}} /><b className="n">{n}</b></li>
-          ))}</ul>
-        </section>
+      <Panel id="h-due" className="w8" title="KEV 조치 기한" note="등재일부터 기한까지. 미국 연방기관 기준이라 국내에서는 긴급도 참고값이다">
+        {v.queue.length ? <DueChart rows={v.queue} /> : <p className="dim">최근 2주 안에 기한이 있는 항목이 없다.</p>}
+      </Panel>
+      <div className="w4 stack">
+        <Panel id="h-pri" title="우선순위 분포" note={`최근 ${d.days}일 공개 CVE`} side={<a className="go" href="#/criteria">산정 기준</a>}>
+          <PriorityBars counts={pr} total={t.window} />
+        </Panel>
+        <Panel id="h-rise" title="EPSS 급상승" note="7일 전보다 악용 확률이 많이 오른 CVE">
+          {v.rising.length ? <ul className="rise">{v.rising.slice(0, 5).map((r) => (
+            <li key={r.id}><a href={`#/${r.id}`}><span><b>{target(r.vendor, r.product)}</b><small>{r.id}</small></span>
+              <em className="n">+{(r.diff * 100).toFixed(0)}%p</em><small className="n">{pct(r.was)}에서 {pct(r.epss)}</small></a></li>
+          ))}</ul> : <p className="dim">비교할 지난주 점수가 없거나 크게 오른 CVE가 없다.</p>}
+        </Panel>
       </div>
 
-      <div className="two">
-        <section aria-labelledby="h-news">
-          <div className="sec"><h2 id="h-news">주간 보안 브리핑</h2><p>SecureNomad 위키의 News에서 다룬 CVE를 이 사이트와 연결했다.</p></div>
-          <ul className="news">{d.news.map((n) => <li key={n.url}><a href={n.url}>{n.title}</a><small>CVE {n.n}건</small></li>)}</ul>
-        </section>
-        <section aria-labelledby="h-src">
-          <div className="sec"><h2 id="h-src">수집 상태</h2><p>소스 하나가 실패하면 직전 데이터를 쓰고 여기에 표시한다.</p></div>
-          <Sources sources={d.sources} />
-        </section>
+      <Panel id="h-first" className="w12" title="먼저 볼 취약점"
+        note={tab === 'kev' ? '최근 KEV에 오른 순서' : 'KEV에는 없지만 EPSS와 공개 PoC로 볼 때 악용 가능성이 높은 최근 CVE'}
+        side={<Seg label="목록" value={tab} options={[['kev', '악용 확인'], ['watch', '악용 전']]} onChange={setTab} />}>
+        <Table rows={v[tab]} showDate={tab === 'kev' ? 'added' : 'pub'} />
+        <a className="more" href={tab === 'kev' ? '#/list?kev=1&sort=added' : '#/list?pri=2&days=90'}>{tab === 'kev' ? `KEV ${num(t.kev)}건 모두 보기` : `우선 등급 ${num(pr[1])}건 모두 보기`}</a>
+      </Panel>
+
+      <Panel id="h-mx" className="w8" title="심각도와 악용 가능성" note={`즉시·우선 등급 중 두 점수가 모두 있는 ${num(d.points.length)}건. 세로축은 EPSS 로그 눈금`}>
+        <Matrix points={d.points} />
+      </Panel>
+      <div className="w4 stack">
+        <Panel id="h-type" title="많이 나온 취약점 유형" note="즉시·우선 등급 기준">
+          <Rank rows={d.types.slice(0, 6)} to={(n) => `#/list?pri=1,2&days=90&q=${q(n)}`} />
+        </Panel>
+        <Panel id="h-nv" title="신규 CVE가 많은 벤더" note={`최근 ${d.days}일, 등급 무관`}>
+          <Rank rows={d.newVendors.slice(0, 5)} to={(n) => `#/list?all=1&days=90&q=${q(n)}`} />
+        </Panel>
       </div>
-    </>
+
+      <Panel id="h-news" className="w6" title="주간 보안 브리핑" note="SecureNomad 위키에서 다룬 CVE와 연결된다" side={<a className="go" href="#/list?news=1">다룬 CVE 보기</a>}>
+        <ul className="news">{d.news.map((n) => <li key={n.url}><a href={n.url}><span>{n.title}</span><small>CVE {n.n}건</small></a></li>)}</ul>
+      </Panel>
+      <Panel id="h-src" className="w6" title="수집 상태" note="실패한 소스는 직전 데이터를 쓴다">
+        <Sources sources={d.sources} />
+      </Panel>
+    </div>
   );
 }

@@ -1,32 +1,51 @@
-import {useState} from 'react';
+import {useMemo, useRef, useState} from 'react';
 import {PRI, SEV, FLAG, addDays, days, dueState, dueText, md, num, pct, target, today} from './lib.js';
 
 export const Pri = ({p}) => <span className={`pri p${p}`}>{PRI[p].name}</span>;
+export const Score = ({s, sev}) => s == null ? <span className="dim">없음</span>
+  : <span className={`score s${sev}`} title={SEV[sev]}>{s.toFixed(1)}</span>;
 
 export const Wait = ({error, what = '데이터'}) => error
   ? <div className="empty" role="alert"><p>{what}를 불러오지 못했다. 네트워크 연결을 확인하고 새로고침한다.</p>
       <button type="button" onClick={() => window.location.reload()}>새로고침</button></div>
   : <div className="empty" aria-live="polite"><p>불러오는 중</p></div>;
 
+export function Panel({id, title, note, side, className = '', children}) {
+  return (
+    <section className={`panel ${className}`} aria-labelledby={id}>
+      <header><div><h2 id={id}>{title}</h2>{note ? <p>{note}</p> : null}</div>{side}</header>
+      {children}
+    </section>
+  );
+}
+
+export const Seg = ({label, value, options, onChange}) => (
+  <div className="seg" role="group" aria-label={label}>
+    {options.map(([v, n]) => <button type="button" key={v} aria-pressed={value === v} onClick={() => onChange(v)}>{n}</button>)}
+  </div>
+);
+
 export function Marks({flags}) {
   return (
     <span className="marks">
+      {flags & FLAG.kev ? <span className="mk kev">KEV</span> : null}
       {flags & FLAG.ransom ? <span className="mk hot">랜섬웨어</span> : null}
-      {flags & FLAG.kev ? <span className="mk">KEV</span> : null}
       {flags & FLAG.poc ? <span className="mk">공개 PoC</span> : null}
       {flags & FLAG.news ? <span className="mk">News</span> : null}
     </span>
   );
 }
 
+const DATE = {pub: ['공개일', 'pub'], added: ['KEV 등재일', 'added']};
+
 export function Table({rows, showDate = 'pub'}) {
+  const [label, key] = DATE[showDate];
   return (
     <div className="scroll">
       <table className="list">
         <thead><tr>
-          <th scope="col">우선순위</th><th scope="col">취약점</th>
-          <th scope="col" className="r">CVSS</th><th scope="col" className="r">EPSS</th>
-          <th scope="col" className="r">{showDate === 'added' ? 'KEV 등재' : '공개'}</th>
+          <th scope="col">등급</th><th scope="col">취약점</th>
+          <th scope="col">CVSS</th><th scope="col">EPSS</th><th scope="col">{label}</th>
         </tr></thead>
         <tbody>
           {rows.map((r) => (
@@ -34,12 +53,11 @@ export function Table({rows, showDate = 'pub'}) {
               <td><Pri p={r.pri} /></td>
               <td className="what">
                 <a href={`#/${r.id}`}><b>{target(r.vendor, r.product) || r.id}</b>{r.type ? <span>{r.type}</span> : null}</a>
-                <div className="sub"><code>{r.id}</code><Marks flags={r.flags} /></div>
-                <p lang="en">{r.title}</p>
+                <div className="sub"><span className="id">{r.id}</span><Marks flags={r.flags} /><span className="ttl" lang="en">{r.title}</span></div>
               </td>
-              <td className="r" data-l="CVSS">{r.score == null ? <span className="dim">없음</span> : <><b className="n">{r.score.toFixed(1)}</b> <span className={`sev s${r.sev}`}>{SEV[r.sev]}</span></>}</td>
-              <td className="r n" data-l="EPSS">{r.epss == null ? <span className="dim">없음</span> : pct(r.epss)}</td>
-              <td className="r n" data-l={showDate === 'added' ? '등재' : '공개'}>{(showDate === 'added' ? r.added : r.pub).slice(2).replaceAll('-', '.')}</td>
+              <td data-l="CVSS"><Score s={r.score} sev={r.sev} /></td>
+              <td data-l="EPSS">{r.epss == null ? <span className="dim">없음</span> : <span className="epss"><b>{pct(r.epss)}</b><i><u style={{width: `${Math.max(2, r.epss * 100)}%`}} /></i></span>}</td>
+              <td className="n" data-l={label}>{r[key].slice(2).replaceAll('-', '.')}</td>
             </tr>
           ))}
         </tbody>
@@ -48,21 +66,22 @@ export function Table({rows, showDate = 'pub'}) {
   );
 }
 
-// 조치 기한표: KEV 등재일부터 기한까지를 막대로, 오늘을 세로선으로 그린다
+// 조치 기한표: KEV 등재일부터 기한까지를 막대로, 오늘을 세로 띠로 그린다
 export function DueChart({rows}) {
   const [all, setAll] = useState(false);
+  const FOLD = 10;
   const t = today();
   const sorted = [...rows].sort((a, b) => {
     const x = days(t, a.due), y = days(t, b.due);
     if ((x < 0) !== (y < 0)) return x < 0 ? 1 : -1;
     return x < 0 ? y - x : x - y;
   });
-  const shown = all ? sorted : sorted.slice(0, 12);
+  const shown = all ? sorted : sorted.slice(0, FOLD);
   const min = shown.reduce((m, r) => (r.added < m ? r.added : m), addDays(t, -7));
   const max = shown.reduce((m, r) => (r.due > m ? r.due : m), addDays(t, 7));
   const span = days(min, max) + 1;
-  const x = (d, end) => `${((days(min, d) + (end ? 1 : 0)) / span) * 100}%`;
-  const step = span > 45 ? 14 : span > 24 ? 7 : 3;
+  const x = (d) => `${(days(min, d) / span) * 100}%`;
+  const step = span > 45 ? 14 : span > 18 ? 7 : 3;
   const ticks = [];
   for (let i = days(min, t) % step; i < span; i += step) ticks.push(addDays(min, i));
   return (
@@ -81,31 +100,30 @@ export function DueChart({rows}) {
                   <i className="due-now" style={{left: x(t), width: `${100 / span}%`}} />
                   <i className={`due-bar ${s}`} style={{left: x(r.added), width: `${((days(r.added, r.due) + 1) / span) * 100}%`}} />
                 </span>
-                <span className={`due-left ${s}`}><b>{dueText(r.due)}</b><small>{md(r.due)}까지</small></span>
+                <span className={`due-left ${s}`}><b>{dueText(r.due)}</b></span>
               </a>
             </li>
           );
         })}
       </ol>
-      {sorted.length > 12 ? <button type="button" className="more" onClick={() => setAll(!all)}>{all ? '접기' : `${sorted.length - 12}건 더 보기`}</button> : null}
+      {sorted.length > FOLD ? <button type="button" className="more" onClick={() => setAll(!all)}>{all ? '접기' : `${sorted.length - FOLD}건 더 보기`}</button> : null}
     </div>
   );
 }
 
-export function PriorityBar({counts, total}) {
+export function PriorityBars({counts, total}) {
   const order = [1, 2, 3, 4, 0];
   return (
     <div className="pbar">
       <div className="pbar-track" aria-hidden="true">
         {order.map((p, i) => <i key={p} className={`b${p}`} style={{flexGrow: counts[i], minWidth: counts[i] ? 5 : 0}} />)}
       </div>
-      <dl>
+      <ul>
         {order.map((p, i) => (
-          <div key={p}><dt><i className={`dot b${p}`} /><a href={`#/list?pri=${p}&days=90`}>{PRI[p].name}</a></dt>
-            <dd><b className="n">{num(counts[i])}</b><small>{PRI[p].desc}</small></dd></div>
+          <li key={p}><a href={`#/list?pri=${p}&days=90`}><i className={`dot b${p}`} /><b>{PRI[p].name}</b><span>{PRI[p].desc}</span>
+            <em className="n">{num(counts[i])}</em><small className="n">{((counts[i] / total) * 100).toFixed(1)}%</small></a></li>
         ))}
-      </dl>
-      <p className="sr">전체 {num(total)}건</p>
+      </ul>
     </div>
   );
 }
@@ -115,41 +133,42 @@ const nice = (v) => {
   return [1, 1.5, 2, 3, 4, 5, 8, 10].map((k) => k * p).find((k) => k >= v);
 };
 
-// 하루 신규 CVE: 높음 이상과 그 외를 쌓은 막대
+// 하루 신규 CVE: 심각, 높음, 그 외를 쌓은 막대
 export function DailyChart({daily}) {
   const [tip, setTip] = useState(null);
   const top = nice(Math.max(...daily.map((d) => d[1])));
   const gap = Math.ceil(daily.length / 6);
   const cur = tip == null ? null : daily[tip];
+  const at = tip == null ? 0 : ((tip + 0.5) / daily.length) * 100;
   return (
-    <figure className="bars" onMouseLeave={() => setTip(null)}>
-      <figcaption>
-        <span><i className="dot hi" />높음 이상</span><span><i className="dot lo" />그 외·미평가</span>
-        <output>{cur ? `${md(cur[0])}  전체 ${num(cur[1])}건, 심각 ${num(cur[2])}건, 높음 ${num(cur[3])}건` : '막대를 가리키면 하루 건수가 나온다'}</output>
-      </figcaption>
+    <div className="bars" onMouseLeave={() => setTip(null)}>
+      <div className="key"><span><i className="dot cr" />심각</span><span><i className="dot hi" />높음</span><span><i className="dot lo" />그 외, 미평가</span></div>
       <div className="plot">
-        {[1, 0.5, 0].map((f) => <div key={f} className="grid" style={{bottom: `${f * 100}%`}}><em className="n">{num(top * f)}</em></div>)}
+        {[1, 0.5, 0].map((f) => <div key={f} className="grid" style={{bottom: `${f * 100}%`}}><em>{num(top * f)}</em></div>)}
         <div className="cols">
           {daily.map((d, i) => {
-            const hi = d[2] + d[3];
+            const rest = d[1] - d[2] - d[3];
             return (
-              <button type="button" key={d[0]} className={tip === i ? 'on' : ''} onMouseEnter={() => setTip(i)} onFocus={() => setTip(i)} onClick={() => setTip(i)}
-                aria-label={`${md(d[0])} 전체 ${d[1]}건, 높음 이상 ${hi}건`} tabIndex={i === daily.length - 1 || tip === i ? 0 : -1}
+              <button type="button" key={d[0]} className={tip === i ? 'on' : ''} onMouseEnter={() => setTip(i)} onFocus={() => setTip(i)} onBlur={() => setTip(null)} onClick={() => setTip(i)}
+                aria-label={`${md(d[0])} 전체 ${d[1]}건, 심각 ${d[2]}건, 높음 ${d[3]}건`} tabIndex={i === daily.length - 1 || tip === i ? 0 : -1}
                 onKeyDown={(e) => {
                   const n = e.key === 'ArrowLeft' ? i - 1 : e.key === 'ArrowRight' ? i + 1 : -1;
                   if (n >= 0 && n < daily.length) { e.preventDefault(); e.currentTarget.parentNode.children[n].focus(); }
                 }}>
-                <span className="lo" style={{height: `${((d[1] - hi) / top) * 100}%`}} />
-                <span className="hi" style={{height: `${(hi / top) * 100}%`}} />
+                <span className="lo" style={{height: `${(rest / top) * 100}%`}} />
+                <span className="hi" style={{height: `${(d[3] / top) * 100}%`}} />
+                <span className="cr" style={{height: `${(d[2] / top) * 100}%`}} />
               </button>
             );
           })}
         </div>
+        {cur ? <div className={`tip ${at > 70 ? 'l' : at < 30 ? 'r' : ''}`} style={{left: `${at}%`}} aria-hidden="true">
+          <b>{md(cur[0])}</b><dl><div><dt>전체</dt><dd>{num(cur[1])}</dd></div><div><dt><i className="dot cr" />심각</dt><dd>{num(cur[2])}</dd></div><div><dt><i className="dot hi" />높음</dt><dd>{num(cur[3])}</dd></div></dl></div> : null}
       </div>
       <div className="xax" aria-hidden="true">
         {daily.map((d, i) => ((daily.length - 1 - i) % gap === 0 ? <span key={d[0]} style={{left: `${((i + 0.5) / daily.length) * 100}%`}}>{md(d[0])}</span> : null))}
       </div>
-    </figure>
+    </div>
   );
 }
 
@@ -158,10 +177,60 @@ export function MonthChart({data}) {
   return (
     <div className="months" role="img" aria-label={data.map((d) => `${d[0]} ${d[1]}건`).join(', ')}>
       {data.map((d, i) => (
-        <div key={d[0]} className={i === data.length - 1 ? 'cur' : ''}>
-          <b className="n">{d[1]}</b><i style={{height: `${(d[1] / top) * 100}px`}} /><span>{Number(d[0].slice(5))}월</span>
+        <div key={d[0]} className={i === data.length - 1 ? 'cur' : ''} title={`${d[0]} ${d[1]}건`}>
+          <b>{d[1]}</b><i style={{height: `${(d[1] / top) * 78}%`}} /><span>{Number(d[0].slice(5))}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+// 이름과 건수를 막대로. to가 있으면 목록으로 이어진다
+export function Rank({rows, to}) {
+  const max = Math.max(...rows.map((r) => r[1]), 1);
+  return (
+    <ul className="rank">
+      {rows.map(([name, n]) => (
+        <li key={name}><a href={to(name)}><span>{name}</span><b className="n">{num(n)}</b><i><u style={{width: `${(n / max) * 100}%`}} /></i></a></li>
+      ))}
+    </ul>
+  );
+}
+
+// CVSS(가로)와 EPSS(세로, 로그) 산점도
+const LO = 0.0005;
+const yOf = (e) => (1 - (Math.log10(Math.max(e, LO)) - Math.log10(LO)) / -Math.log10(LO)) * 100;
+const X0 = 2;
+const xOf = (s) => ((Math.max(s, X0) - X0) / (10 - X0)) * 100;
+export function Matrix({points}) {
+  const box = useRef(null);
+  const [hit, setHit] = useState(null);
+  const pts = useMemo(() => points.map(([id, name, s, e, p]) => ({id, name, s, e, p, x: xOf(s), y: yOf(e)})).sort((a, b) => b.p - a.p), [points]);
+  const near = (ev) => {
+    const r = box.current.getBoundingClientRect();
+    const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = null, bd = 18 * 18;
+    for (const q of pts) {
+      const d = (q.x / 100 * r.width - mx) ** 2 + (q.y / 100 * r.height - my) ** 2;
+      if (d < bd) { bd = d; best = q; }
+    }
+    return best;
+  };
+  return (
+    <div className="matrix">
+      <div className="key"><span><i className="dot b1" />즉시</span><span><i className="dot b2" />우선</span><span><i className="dot zn" />CVSS 7 이상, EPSS 10% 이상</span><span className="dim">점을 누르면 상세가 열린다</span></div>
+      <div className={`mplot${hit ? ' hit' : ''}`} ref={box} onMouseMove={(e) => setHit(near(e))} onMouseLeave={() => setHit(null)}
+        onClick={(e) => { const q = near(e); if (q) window.location.hash = `#/${q.id}`; }}>
+        <div className="zone" style={{left: `${xOf(7)}%`, height: `${yOf(0.1)}%`}} />
+        {[1, 0.5, 0.1, 0.01, 0.001].map((e) => <div key={e} className="gl h" style={{top: `${yOf(e)}%`}}><em>{e * 100}%</em></div>)}
+        {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => <div key={s} className="gl v" style={{left: `${xOf(s)}%`}}><em>{s}</em></div>)}
+        <svg role="img" aria-label={`즉시·우선 등급 CVE ${points.length}건의 CVSS와 EPSS 분포. 같은 내용은 취약점 목록에서 볼 수 있다.`}>
+          {pts.map((q) => <circle key={q.id} cx={`${q.x}%`} cy={`${q.y}%`} r={q === hit ? 6 : 3.6} className={`c${q.p}${q === hit ? ' on' : ''}`} />)}
+        </svg>
+        {hit ? <div className={`tip ${hit.x > 65 ? 'l' : 'r'}`} style={{left: `${hit.x}%`, top: `${Math.min(hit.y, 66)}%`}} aria-hidden="true">
+          <b>{hit.name || hit.id}</b><span>{hit.id}</span><dl><div><dt>CVSS</dt><dd>{hit.s.toFixed(1)}</dd></div><div><dt>EPSS</dt><dd>{pct(hit.e)}</dd></div></dl></div> : null}
+      </div>
+      <div className="mx">CVSS 심각도</div>
     </div>
   );
 }

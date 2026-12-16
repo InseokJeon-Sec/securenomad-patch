@@ -73,7 +73,7 @@ export default function List({query}) {
 
   return (
     <>
-      <section className="lead small"><h1>취약점</h1>
+      <section className="lead"><h1>취약점</h1>
         <p>기본 목록은 KEV 전체, 즉시·우선 등급, News에서 다룬 CVE {num(base.length)}건이다. 최근 90일 전체로 넓히면 {num(restN)}건을 더 찾는다.</p></section>
       <div className="filters">
         <input type="search" value={text} onChange={(e) => type(e.target.value)} placeholder="CVE 번호, 제품, 벤더, 유형" aria-label="목록 안에서 검색" />

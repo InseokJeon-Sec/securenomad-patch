@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {SEV, detailPath, dueState, dueText, pct, target, useData} from './lib.js';
-import {Pri, Wait} from './parts.jsx';
+import {Pri, Score, Wait} from './parts.jsx';
 
 const EXP = {active: '악용 중', poc: '공개 PoC 있음', none: '확인된 악용 없음'};
 const AUTO = {yes: '가능', no: '어려움'};
@@ -69,7 +69,7 @@ export default function Detail({id}) {
 
         <aside>
           <section><h2>CVSS</h2>
-            {d.cv.length ? <table className="plain"><tbody>{d.cv.map((c, i) => <tr key={i}><th scope="row">{SRC[c.src]}<small>v{c.ver}{c === main ? ', 대표 점수' : ''}</small></th><td className="r"><b className="n">{c.score.toFixed(1)}</b> <span className={`sev s${sevOf(c.score)}`}>{SEV[sevOf(c.score)]}</span></td></tr>)}</tbody></table>
+            {d.cv.length ? <table className="plain"><tbody>{d.cv.map((c, i) => <tr key={i}><th scope="row">{SRC[c.src]}<small>v{c.ver}{c === main ? ', 대표 점수' : ''}</small></th><td className="r"><span className="sevn">{SEV[sevOf(c.score)]}</span><Score s={c.score} sev={sevOf(c.score)} /></td></tr>)}</tbody></table>
               : <p className="dim">공개된 점수가 없다.</p>}
             {main?.vector ? <p className="vec"><code>{main.vector}</code></p> : null}
             {d.ns ? <p className="dim">NVD 상태: {NVD[d.ns] || d.ns}</p> : null}</section>

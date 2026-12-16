@@ -22,7 +22,7 @@ export default function Criteria() {
   const {data: d} = useData('dash.json');
   return (
     <div className="prose">
-      <section className="lead small"><h1>산정 기준</h1>
+      <section className="lead"><h1>산정 기준</h1>
         <p>CVSS는 취약점이 얼마나 위험한지를, KEV와 EPSS는 실제로 공격에 쓰이는지를 알려 준다. Patch First는 악용 여부를 먼저 보고 심각도를 그다음에 본다.</p></section>
       <section><h2>우선순위 규칙</h2>
         <p>위에서부터 차례로 확인해 처음 맞는 등급을 준다. 한 등급의 조건은 하나만 맞아도 된다.</p>

@@ -138,11 +138,10 @@ def get_cve(prev, wanted, since):
         with zipfile.ZipFile(tmp / "all.zip") as z:
             z.extract("cves.zip", tmp)
         (tmp / "all.zip").unlink()
-        items, as_of, total = {}, f"{day}T00:00:00Z", 0
+        items, as_of = {}, f"{day}T00:00:00Z"
         with zipfile.ZipFile(tmp / "cves.zip") as z:
             for cid, raw in cve_files(z):
                 r = pick(cid, raw, wanted, since)
-                total += b'"PUBLISHED"' in raw[:1500]
                 if r:
                     items[cid] = r
         # 당일 변경분: 자정 이후 누적이므로 가장 최근 것 하나면 된다
@@ -167,7 +166,7 @@ def get_cve(prev, wanted, since):
                 print("  당일 변경분 건너뜀:", h.hour, e)
         if len(items) < 5000:
             raise RuntimeError(f"CVE 수가 비정상적으로 적음: {len(items)}")
-        return {"asOf": as_of, "total": total, "items": items}
+        return {"asOf": as_of, "items": items}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -314,10 +313,23 @@ def get_epss(_prev, ids):
                      for row in csv.DictReader(io.StringIO(body)) if row["cve"] in ids}
             if len(items) < 1000:
                 raise RuntimeError("EPSS 항목 수가 비정상적으로 적음")
-            return {"asOf": as_of, "items": items}
+            return {"asOf": as_of, "items": items, "week": epss_week_ago(as_of[:10], ids)}
         except Exception as e:
             err = e
     raise err
+
+
+def epss_week_ago(day, ids):
+    """7일 전 점수. 급상승 표시에만 쓰므로 실패하면 빈 값을 돌려준다."""
+    d = date.fromisoformat(day) - timedelta(days=7)
+    try:
+        text = gzip.decompress(fetch(f"https://raw.githubusercontent.com/empiricalsec/epss_scores/main/"
+                                     f"{d.year}/epss_scores-{d}.csv.gz", tries=2, timeout=60)).decode()
+        return {r["cve"]: round(float(r["epss"]), 4)
+                for r in csv.DictReader(io.StringIO(text.split("\n", 1)[1])) if r["cve"] in ids}
+    except Exception as e:
+        print("  7일 전 EPSS 건너뜀:", e)
+        return {}
 
 
 def get_nvd(prev, ids, since):
@@ -456,6 +468,14 @@ def main():
     build(today, since, st, kev, news, cve, epss, nvd)
 
 
+def target(vendor, product):
+    """화면의 target()과 같은 규칙: 벤더와 제품의 첫 단어가 같으면 제품만 쓴다."""
+    if not vendor or not product:
+        return product or vendor
+    same = product.lower().split()[0] == vendor.lower().split()[0]
+    return product if same else f"{vendor} {product}"
+
+
 def build(today, since, st, kev, news, cve, epss, nvd):
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -527,20 +547,32 @@ def build(today, since, st, kev, news, cve, epss, nvd):
     for _ in range(13):
         ms.append(f"{y}-{mo:02d}")
         y, mo = (y - 1, 12) if mo == 1 else (y, mo - 1)
+    week = epss.get("week", {})
+    rising = sorted(((r[8] - week[r[0]], r) for r in rows if r[8] is not None and r[0] in week
+                     and r[8] - week[r[0]] >= 0.02), key=lambda x: x[0], reverse=True)[:8]
+    top = [r for r in recent if r[9] in (1, 2)]
+    points = [[r[0], target(r[2], r[3]), r[6], r[8], r[9]] for r in top if r[6] is not None and r[8] is not None]
+    sev = Counter(r[7] for r in recent)
     horizon = str(today - timedelta(days=14))
     queue = sorted((r for r in kevs if r[12] >= horizon), key=lambda r: (r[12], r[0]))
     d7 = str(today - timedelta(days=6))
     watch = sorted((r for r in recent if r[9] == 2), key=lambda r: (r[8] or 0, r[6] or 0), reverse=True)
     dump(OUT / "dash.json", {
         "generatedAt": iso(now()), "since": since, "days": WINDOW_DAYS, "sources": st, "cols": cols,
-        "totals": {"published": cve.get("total"), "window": len(recent), "new7": sum(r[1] >= d7 for r in recent),
-                   "kev": len(kevs), "kev7": sum(r[11] >= d7 for r in kevs), "list": len(rows), "main": len(main_rows)},
+        "totals": {"window": len(recent), "new7": sum(r[1] >= d7 for r in recent),
+                   "kev": len(kevs), "kev7": sum(r[11] >= d7 for r in kevs),
+                   "kev7prev": sum(str(today - timedelta(days=13)) <= r[11] < d7 for r in kevs),
+                   "kev90": len(kev90), "ransom90": sum(bool(r[10] & 2) for r in kev90), "list": len(rows), "main": len(main_rows)},
         "months": [{"m": k, "n": len(v)} for k, v in sorted(months.items(), reverse=True)],
         "daily": [[k, *v] for k, v in sorted(daily.items())],
         "priority": [sum(r[9] == p for r in recent) for p in (1, 2, 3, 4, 0)],
         "kevMonthly": [[m, monthly.get(m, 0)] for m in reversed(ms)],
         "vendors": Counter(r[2] for r in kev90).most_common(8),
-        "queue": queue, "kevRecent": kevs[:12], "watch": watch[:10],
+        "queue": queue, "kevRecent": kevs[:8], "watch": watch[:8],
+        "rising": [[round(d, 4), week[r[0]], r] for d, r in rising], "points": points,
+        "severity": [sev[k] for k in ("C", "H", "M", "L", "N", "")],
+        "types": Counter(r[4] for r in top if r[4]).most_common(7),
+        "newVendors": Counter(r[2] for r in recent if r[2]).most_common(7),
         "news": [{**p, "n": sum(i in v for v in news["items"].values())} for i, p in enumerate(posts[:5])],
     })
     print("목록", len(rows), "조치 대상", len(main_rows), "등급", Counter(r[9] for r in recent))
