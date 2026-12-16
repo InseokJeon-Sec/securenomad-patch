@@ -276,7 +276,13 @@ select{background:var(--bg);border:1px solid var(--line2);border-radius:9px;min-
 .cols2 section{border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
 .detail section>h2{font-size:16px;font-weight:680;letter-spacing:-.02em;margin-bottom:10px}
 .detail h3{font-size:15px;font-weight:620;margin-bottom:6px;line-height:1.5;word-break:normal}
-.en{word-break:normal;color:var(--ink2);margin-bottom:10px;max-width:76ch}
+.desc p+p{margin-top:8px}
+.ko{max-width:50em;font-size:15.5px;line-height:1.7}
+.ko h3{font-size:16px}
+.ko .dim{font-size:13.5px}
+.en{word-break:normal;color:var(--ink2);margin-top:16px;padding-top:14px;border-top:1px solid var(--line);max-width:80ch;font-size:14px}
+.en h4{margin:0 0 4px;font-size:13px;font-weight:560;color:var(--ink3)}
+.en h3{font-size:14px;color:var(--ink2)}
 .refs li{display:flex;gap:12px;align-items:baseline;padding:6px 0;font-size:14.5px}
 .refs span{flex:none;font-size:12.5px;background:var(--w4);color:var(--ink2);border-radius:5px;padding:0 7px}.refs a{word-break:break-all}
 .out{display:flex;gap:18px;margin-top:10px;font-size:14.5px}

@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import collect as c
+import translate
 
 
 class Priority(unittest.TestCase):
@@ -82,6 +83,47 @@ class Fallback(unittest.TestCase):
             self.assertEqual([s["state"] for s in st], ["ok", "stale", "missing"])
             with self.assertRaises(SystemExit):
                 c.run("b", "B", bad, st, optional=False)
+
+
+class Translate(unittest.TestCase):
+    def test_good(self):
+        g = translate.good
+        self.assertTrue(g("Fixed in 8.2.36. CVE-2026-1", "8.2.36에서 수정됐습니다. CVE-2026-1"))
+        self.assertFalse(g("Fixed in 8.2.36", "8.2.35에서 수정됐습니다"))
+        self.assertFalse(g("Remote code execution", "Remote code execution"))
+
+    def test_prep_drops_trace(self):
+        self.assertEqual(translate.prep("Fix a bug. [0]: BUG: KASAN: x Call Trace: y"), "Fix a bug.")
+
+    def test_seed_is_valid(self):
+        seed = json.loads(translate.SEED.read_text("utf-8"))
+        self.assertTrue(seed and all(len(k) == 16 and v for k, v in seed.items()))
+
+    def run_with(self, reply, env, texts=("Buffer overflow in X 1.2.3", "Path traversal in Y")):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, env), \
+                mock.patch.object(translate, "load", lambda c: {"ko": {}, "fail": {}}), \
+                mock.patch.object(translate.urllib.request, "urlopen", reply):
+            return translate.run(list(texts), Path(t) / "ko.json.gz")
+
+    def test_api_flow(self):
+        sent = []
+
+        def reply(req, timeout=0):
+            body = json.loads(req.data)
+            sent.append((body, dict(req.headers)))
+            items = [{"id": x["id"], "ko": "번역 " + x["text"]} for x in json.loads(body["messages"][0]["content"])]
+            out = {"content": [{"type": "thinking", "thinking": ""}, {"type": "text", "text": json.dumps({"items": items})}],
+                   "usage": {"input_tokens": 10, "output_tokens": 10}}
+            return mock.MagicMock(__enter__=lambda s: mock.Mock(read=lambda: json.dumps(out).encode()))
+        ko, state = self.run_with(reply, {"ANTHROPIC_API_KEY": "test-key"})
+        self.assertEqual((len(ko), state, len(sent)), (2, "ok", 1))
+        self.assertEqual(sent[0][0]["model"], "claude-haiku-5-5")
+
+    def test_without_key_or_credit(self):
+        self.assertEqual(self.run_with(mock.Mock(side_effect=AssertionError), {"ANTHROPIC_API_KEY": ""}), ({}, None))
+        err = translate.urllib.error.HTTPError("u", 401, "no", {}, __import__("io").BytesIO(b"invalid key"))
+        self.assertEqual(self.run_with(mock.Mock(side_effect=err), {"ANTHROPIC_API_KEY": "bad"}), ({}, "stale"))
 
 
 if __name__ == "__main__":

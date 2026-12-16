@@ -13,6 +13,28 @@ const Out = ({id}) => (
   <p className="out"><Ext href={`https://www.cve.org/CVERecord?id=${id}`}>CVE.org 기록</Ext><Ext href={`https://nvd.nist.gov/vuln/detail/${id}`}>NVD 기록</Ext></p>
 );
 
+// 한글 번역을 먼저, 원문을 바로 아래에 보여 준다
+function Desc({d}) {
+  const kev = d.k && d.k.desc !== d.ds ? d.k : null;
+  const any = d.tk || d.dk || kev?.ko;
+  return (
+    <section className="desc"><h2>설명</h2>
+      {any ? <div className="ko">
+        {d.tk ? <h3>{d.tk}</h3> : null}
+        {kev?.ko ? <p>{kev.ko}</p> : null}
+        {d.dk ? <p>{d.dk}</p> : null}
+        <p className="dim">AI 번역입니다. 버전과 조건은 아래 원문으로 확인해 주세요.</p>
+      </div> : <p className="dim">아직 한글 번역이 없어 원문만 보여드립니다.</p>}
+      <div className="en" lang="en">
+        <h4 lang="ko">원문</h4>
+        <h3>{d.t}</h3>
+        {kev ? <p>{kev.desc}</p> : null}
+        <p>{d.ds}</p>
+      </div>
+    </section>
+  );
+}
+
 export default function Detail({id}) {
   const {data, error} = useData(detailPath(id));
   const d = data?.[id];
@@ -50,8 +72,7 @@ export default function Detail({id}) {
 
       <div className="cols2">
         <div>
-          <section><h2>설명</h2><h3 lang="en">{d.t}</h3><p lang="en" className="en">{d.k && d.k.desc !== d.ds ? <>{d.k.desc}<br /><br /></> : null}{d.ds}</p>
-            <p className="dim">설명은 CVE 원문(영문)입니다.</p></section>
+          <Desc d={d} />
 
           <section><h2>영향받는 제품과 버전</h2>
             {d.af.length ? <div className="scroll"><table className="plain"><thead><tr><th scope="col">제품</th><th scope="col">영향 버전</th></tr></thead>

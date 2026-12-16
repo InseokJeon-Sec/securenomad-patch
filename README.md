@@ -9,6 +9,7 @@
 |---|---|
 | `collector/collect.py` | 수집, 우선순위 산정, JSON 생성 (Python 표준 라이브러리만 사용) |
 | `collector/cwe_ko.json` | CWE 번호와 한글 유형 이름 |
+| `collector/translate.py` | CVE 설명 한글 번역 (Claude API). `ko_seed.json`은 기본 번역 |
 | `src/` | 화면 (React, Vite) |
 | `.github/workflows/deploy.yml` | 하루 4회 자동 수집·배포 (07:17, 13:17, 19:17, 01:17 KST) |
 
@@ -31,6 +32,8 @@ Actions로 배포하는 저장소는 `CNAME` 파일이 필요 없다. 주소는 
 - **수집 실패:** 소스 하나가 실패하면 직전 데이터로 배포하고 화면의 "수집 상태"에 표시한다. KEV나 CVE 목록을 받지 못했고 직전 데이터도 없으면 배포를 멈추고 기존 화면을 유지한다.
 - **예약 실행이 꺼졌을 때:** Actions 탭에서 **Enable workflow**를 누른다. 이를 막기 위해 하루 한 번 `status` 브랜치에 수집 기록을 남긴다. `status` 브랜치는 병합하지 않는다.
 - **NVD API 키(선택):** 저장소 **Settings > Secrets and variables > Actions**에 `NVD_API_KEY`로 등록하면 수집이 빨라진다. 코드나 파일에는 적지 않는다.
+
+- **한글 번역:** 같은 화면에 `ANTHROPIC_API_KEY`를 등록하면 수집할 때마다 새 설명을 번역한다. 같은 글은 다시 번역하지 않는다. 변수(Variables)에 `TRANSLATE_ALL`을 `1`로 넣으면 최근 90일 CVE 전체로 넓어진다.
 
 ## 로컬에서 보기
 

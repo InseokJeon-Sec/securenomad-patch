@@ -11,6 +11,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import translate
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
 OUT = ROOT / "public" / "data"
@@ -514,15 +516,47 @@ def build(today, since, st, kev, news, cve, epss, nvd):
         _, y, num = cid.split("-")
         details[f"{y}/{int(num)//200}"][cid] = d
 
+    # 한글 번역: 조치 대상 먼저, TRANSLATE_ALL=1이면 최근 90일 나머지까지
+    def is_main(r):
+        return r[9] in (1, 2) or r[10] & 17
+
+    was = epss.get("week", {})
+
+    def is_shown(r):  # 대시보드의 EPSS 급상승에 나올 수 있는 항목도 포함
+        return is_main(r) or (r[8] is not None and r[8] - was.get(r[0], 9) >= 0.02)
+
+    every = os.environ.get("TRANSLATE_ALL") == "1"
+    order = sorted(rows, key=lambda r: (bool(is_shown(r)), r[11] or r[1]), reverse=True)
+    by_id = {cid: d for b in details.values() for cid, d in b.items()}
+    texts = []
+    for r in order:
+        if is_shown(r) or every:
+            d = by_id[r[0]]
+            texts += [d["t"], d.get("k", {}).get("desc", ""), d["ds"]]
+    ko, state = translate.run(texts, CACHE / "ko.json.gz")
+    for r in rows:
+        d = by_id[r[0]]
+        tk, dk = ko.get(translate.key(d["t"])), ko.get(translate.key(d["ds"]))
+        r.append(tk[:140] if tk else "")
+        if tk:
+            d["tk"] = tk
+        if dk:
+            d["dk"] = dk
+        if "k" in d and ko.get(translate.key(d["k"]["desc"])):
+            d["k"]["ko"] = ko[translate.key(d["k"]["desc"])]
+    if state:
+        st.append({"id": "ko", "name": "한글 번역", "state": state, "asOf": iso(now()), "fetchedAt": iso(now())})
+    dump(OUT / "ko.json", ko)
+
     # 상세: 200번 단위 묶음
     for b, v in details.items():
         dump(OUT / "d" / f"{b}.json", v)
 
     # 목록: 조치 대상(1·2등급, KEV, News)은 한 파일, 나머지는 공개 월별
-    cols = ["id", "pub", "vendor", "product", "type", "title", "score", "sev", "epss", "pri", "flags", "added", "due"]
+    cols = ["id", "pub", "vendor", "product", "type", "title", "score", "sev", "epss", "pri", "flags", "added", "due", "ko"]
     main_rows, months = [], defaultdict(list)
     for r in rows:
-        if r[9] in (1, 2) or r[10] & 17:
+        if is_main(r):
             main_rows.append(r)
         else:
             months[r[1][:7]].append(r)

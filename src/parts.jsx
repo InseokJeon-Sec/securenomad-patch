@@ -60,7 +60,7 @@ export function Table({rows, showDate = 'pub'}) {
               <td><Pri p={r.pri} /></td>
               <td className="what">
                 <a href={`#/${r.id}`}><b>{target(r.vendor, r.product) || r.id}</b>{r.type ? <span>{r.type}</span> : null}</a>
-                <div className="sub"><span className="id">{r.id}</span><Marks flags={r.flags} /><span className="ttl" lang="en">{r.title}</span></div>
+                <div className="sub"><span className="id">{r.id}</span><Marks flags={r.flags} /><span className="ttl" lang={r.ko ? undefined : 'en'}>{r.ko || r.title}</span></div>
               </td>
               <td data-l="CVSS"><Score s={r.score} sev={r.sev} /></td>
               <td data-l="EPSS">{r.epss == null ? <span className="dim">없음</span> : <span className="epss"><b>{pct(r.epss)}</b><i><u style={{width: `${Math.max(2, r.epss * 100)}%`}} /></i></span>}</td>

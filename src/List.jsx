@@ -48,7 +48,7 @@ export default function List({query}) {
       if (since && r.pub < since) return false;
       if ((r.flags & on) !== on) return false;
       if (words.length) {
-        const s = `${r.id} ${r.vendor} ${r.product} ${r.type} ${r.title}`.toLowerCase();
+        const s = `${r.id} ${r.vendor} ${r.product} ${r.type} ${r.title} ${r.ko}`.toLowerCase();
         return words.every((w) => s.includes(w));
       }
       return true;
