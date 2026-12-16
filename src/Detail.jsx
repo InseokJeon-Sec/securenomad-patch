@@ -55,7 +55,7 @@ export default function Detail({id}) {
       <header>
         <p className="crumb"><a href="#/list">취약점</a></p>
         <h1>{name || id}{d.ty ? <span>{d.ty}</span> : null}</h1>
-        <p className="idline"><code>{id}</code>{d.p ? <span>{d.p} 공개</span> : null}{d.u ? <span>{d.u} 변경</span> : null}{d.by ? <span>발급 {d.by}</span> : null}</p>
+        <p className="idline"><code>{id}</code>{d.sn ? <span>{d.sn} 확인</span> : null}{d.p ? <span>{d.p} 공개</span> : null}{d.u ? <span>{d.u} 변경</span> : null}{d.by ? <span>발급 {d.by}</span> : null}</p>
       </header>
 
       <section className={`verdict v${d.pi}`}>

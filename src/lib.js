@@ -46,6 +46,11 @@ export const md = (d) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))
 export const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
 export const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+// 오늘, 이번 주(월요일부터), 이번 달의 시작일. 모두 한국 시간
+export const PERIOD = {day: '오늘', week: '이번 주', month: '이번 달'};
+export const periodStart = (p, t = today()) => p === 'day' ? t
+  : p === 'month' ? `${t.slice(0, 8)}01` : addDays(t, -((new Date(`${t}T00:00:00Z`).getUTCDay() + 6) % 7));
+export const kday = (d, opt) => new Intl.DateTimeFormat('ko-KR', {timeZone: 'UTC', month: 'long', day: 'numeric', ...opt}).format(new Date(`${d}T00:00:00Z`));
 export const kst = (t) => (t ? new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
 }).format(new Date(t)) : '');

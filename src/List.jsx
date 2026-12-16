@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {FLAG, PRI, PRI_ORDER, SEV, addDays, load, num, toObj, today, useData} from './lib.js';
+import {FLAG, PERIOD, PRI, PRI_ORDER, SEV, addDays, load, num, periodStart, toObj, useData} from './lib.js';
 import {Ext, Table, Wait} from './parts.jsx';
 
 const PAGE = 50;
@@ -35,17 +35,19 @@ export default function List({query}) {
   const type = (v) => { setText(v); clearTimeout(timer.current); timer.current = setTimeout(() => set({q: v.trim()}), 250); };
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const sort = get('sort', 'pri'), sev = get('sev'), span = Number(get('days', '0')), page = Number(get('page', '1'));
+  const sort = get('sort', get('seen') ? 'seen' : 'pri'), sev = get('sev'), span = Number(get('days', '0')), page = Number(get('page', '1'));
   const waiting = full && !rest;
   const hits = useMemo(() => {
     if (!base || waiting) return null;
     const words = get('q').toLowerCase().split(/\s+/).filter(Boolean);
     const since = span ? addDays(new Date().toISOString().slice(0, 10), -(span - 1)) : '';
+    const seen = PERIOD[get('seen')] ? periodStart(get('seen')) : '';
     const on = TOGGLES.filter(([k]) => get(k) === '1').reduce((a, [k]) => a | FLAG[k], 0);
     const out = (full ? base.concat(rest) : base).filter((r) => {
       if (pri.length && !pri.includes(r.pri)) return false;
       if (sev && r.sev !== (sev === 'X' ? '' : sev)) return false;
       if (since && r.pub < since) return false;
+      if (seen && r.seen < seen) return false;
       if ((r.flags & on) !== on) return false;
       if (words.length) {
         const s = `${r.id} ${r.vendor} ${r.product} ${r.type} ${r.title} ${r.ko}`.toLowerCase();
@@ -56,6 +58,7 @@ export default function List({query}) {
     const rank = (r) => (r.pri === 0 ? 5 : r.pri);
     const by = {
       pri: (a, b) => rank(a) - rank(b) || (b.added || b.pub).localeCompare(a.added || a.pub) || (b.epss ?? 0) - (a.epss ?? 0),
+      seen: (a, b) => b.seen.localeCompare(a.seen) || rank(a) - rank(b) || (b.epss ?? 0) - (a.epss ?? 0),
       pub: (a, b) => b.pub.localeCompare(a.pub) || rank(a) - rank(b),
       added: (a, b) => b.added.localeCompare(a.added) || b.pub.localeCompare(a.pub),
       epss: (a, b) => (b.epss ?? -1) - (a.epss ?? -1),
@@ -89,10 +92,12 @@ export default function List({query}) {
         <div className="sel">
           <label>심각도<select value={sev} onChange={(e) => set({sev: e.target.value})}>
             <option value="">전체</option>{['C', 'H', 'M', 'L'].map((s) => <option key={s} value={s}>{SEV[s]}</option>)}<option value="X">미평가</option></select></label>
+          <label>확인 시기<select value={get('seen')} onChange={(e) => set({seen: e.target.value})}>
+            <option value="">전체</option>{Object.entries(PERIOD).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
           <label>공개 기간<select value={String(span)} onChange={(e) => set({days: e.target.value === '0' ? '' : e.target.value})}>
             <option value="0">전체</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
-          <label>정렬<select value={sort} onChange={(e) => set({sort: e.target.value === 'pri' ? '' : e.target.value})}>
-            <option value="pri">우선순위</option><option value="added">KEV 등재일</option><option value="pub">공개일</option><option value="epss">EPSS</option><option value="score">CVSS</option></select></label>
+          <label>정렬<select value={sort} onChange={(e) => set({sort: e.target.value})}>
+            <option value="pri">우선순위</option><option value="seen">확인일</option><option value="added">KEV 등재일</option><option value="pub">공개일</option><option value="epss">EPSS</option><option value="score">CVSS</option></select></label>
           <label className="chk"><input type="checkbox" checked={full} disabled={full && get('all') !== '1'} onChange={(e) => set({all: e.target.checked ? '1' : ''})} />최근 90일 전체에서 찾기</label>
         </div>
       </div>
@@ -100,7 +105,7 @@ export default function List({query}) {
         {hits ? <b>{num(hits.length)}건</b> : restErr ? '전체 목록을 불러오지 못했습니다. 새로고침해 주세요.' : '최근 90일 전체를 불러오는 중입니다'}
         {dirty ? <button type="button" className="link" onClick={() => { window.location.replace('#/list'); }}>조건 초기화</button> : null}
       </div>
-      {hits && hits.length ? <Table rows={hits.slice((cur - 1) * PAGE, cur * PAGE)} showDate={sort === 'added' ? 'added' : 'pub'} /> : null}
+      {hits && hits.length ? <Table rows={hits.slice((cur - 1) * PAGE, cur * PAGE)} showDate={sort === 'added' || sort === 'seen' ? sort : 'pub'} /> : null}
       {hits && !hits.length ? (
         <div className="empty"><p>조건에 맞는 취약점이 없습니다.</p>
           {!full ? <button type="button" onClick={() => set({all: '1'})}>최근 90일 전체에서 찾기</button>

@@ -23,6 +23,24 @@ class Priority(unittest.TestCase):
         self.assertEqual(self.p(None, None, 0.01, None), 0)
 
 
+class Confirmed(unittest.TestCase):
+    def test_kst_day(self):
+        self.assertEqual(c.kst_day("2026-12-15T14:59:00.000Z"), "2026-12-15")
+        self.assertEqual(c.kst_day("2026-12-15T15:00:00.000Z"), "2026-12-16")
+        self.assertEqual(c.kst_day("2026-12-15T15:00:00"), "2026-12-16")
+        self.assertEqual(c.kst_day(None), "")
+
+    def test_confirmed(self):
+        t, seen = "2026-12-16", {}
+        self.assertEqual(c.confirmed("A", 1, "2026-12-15", "2026-11-26", seen, False, t), "2026-12-16")
+        self.assertEqual(c.confirmed("B", 1, "2026-12-16", "", seen, True, t), "2026-12-16")
+        self.assertEqual(c.confirmed("C", 2, "", "2026-12-10", seen, False, t), "2026-12-10")  # 첫 실행
+        self.assertEqual(c.confirmed("D", 2, "", "2026-12-10", seen, True, t), "2026-12-16")   # 새로 오른 등급
+        self.assertEqual(c.confirmed("D", 2, "", "2026-12-10", seen, True, "2026-12-17"), "2026-12-16")  # 다음 날에도 유지
+        self.assertEqual(c.confirmed("D", 1, "", "2026-12-10", seen, True, "2026-12-18"), "2026-12-18")  # 더 높은 등급
+        self.assertEqual(c.confirmed("E", 3, "", "2026-12-10", seen, True, t), "")
+
+
 class Parsing(unittest.TestCase):
     def test_main_cvss_order(self):
         s = [{"src": "NVD", "ver": "3.1", "score": 5}, {"src": "CNA", "ver": "4.0", "score": 8},

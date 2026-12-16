@@ -1,5 +1,5 @@
 import {useMemo, useRef, useState} from 'react';
-import {PRI, SEV, FLAG, addDays, days, dueState, dueText, md, num, pct, target, today} from './lib.js';
+import {PERIOD, PRI, SEV, FLAG, addDays, days, dueState, dueText, kday, md, periodStart, num, pct, target, today} from './lib.js';
 
 // 다른 사이트로 나가는 링크: 새 탭으로 열고 바깥 화살표를 붙인다
 export const Ext = ({children, className = '', rel = 'noopener', ...p}) => (
@@ -43,7 +43,7 @@ export function Marks({flags}) {
   );
 }
 
-const DATE = {pub: ['공개일', 'pub'], added: ['KEV 등재일', 'added']};
+const DATE = {seen: ['확인일', 'seen'], pub: ['공개일', 'pub'], added: ['KEV 등재일', 'added']};
 
 export function Table({rows, showDate = 'pub'}) {
   const [label, key] = DATE[showDate];
@@ -70,6 +70,77 @@ export function Table({rows, showDate = 'pub'}) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+const FreshRow = ({r, t}) => (
+  <li><a href={`#/${r.id}`}>
+    <Pri p={r.pri} />
+    <span className="fr-what">
+      <span className="fr-name"><b>{target(r.vendor, r.product) || r.id}</b>{r.type ? <span>{r.type}</span> : null}</span>
+      <span className="fr-sub"><span className="id">{r.id}</span><Marks flags={r.flags} /><span className="ttl" lang={r.ko ? undefined : 'en'}>{r.ko || r.title}</span></span>
+    </span>
+    <span className="fr-num"><small>CVSS</small><Score s={r.score} sev={r.sev} /></span>
+    <span className="fr-num"><small>EPSS</small>{r.epss == null ? <span className="dim">대기</span> : <b className="n">{pct(r.epss)}</b>}</span>
+    <span className={`fr-due due-left ${r.due ? dueState(r.due) : ''}`}>{r.due ? <b>{dueText(r.due)}</b> : <span className="dim n">{r.seen === t ? '오늘 확인' : `${md(r.seen)} 확인`}</span>}</span>
+  </a></li>
+);
+
+// 새로 확인된 취약점: 왼쪽에서 기간을 고르면 오른쪽 목록이 바뀐다
+export function Fresh({rows, queue}) {
+  const t = today();
+  const sets = useMemo(() => Object.keys(PERIOD).map((p) => {
+    const from = periodStart(p, t), list = rows.filter((r) => r.seen >= from && r.seen <= t);
+    return {p, from, list, n1: list.filter((r) => r.pri === 1).length, n2: list.filter((r) => r.pri === 2).length};
+  }), [rows, t]);
+  const [tab, setTab] = useState(() => (sets.find((s) => s.list.length) ?? sets[0]).p);
+  const [pri, setPri] = useState(0);
+  const cur = sets.find((s) => s.p === tab);
+  const list = cur.list.filter((r) => !pri || r.pri === pri);
+  const MAX = 7;
+  // 목록이 짧으면 곧 기한이 오는 KEV로 자리를 채운다
+  const next = pri ? [] : queue.filter((r) => r.due >= t && !list.some((x) => x.id === r.id)).slice(0, Math.max(0, 6 - list.length));
+  const range = (s) => s.p === 'day' ? kday(t, {weekday: 'short'}) : s.from === t ? `${kday(t)}부터` : `${md(s.from)} ~ ${md(t)}`;
+  const move = (e, i) => {
+    const d = {ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1}[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const n = (i + d + sets.length) % sets.length;
+    setTab(sets[n].p);
+    e.currentTarget.parentNode.children[n].focus();
+  };
+  return (
+    <section className="fresh" aria-labelledby="h-fresh">
+      <div className="fresh-side">
+        <h2 id="h-fresh">새로 확인된 취약점</h2>
+        <p>즉시·우선 등급에 새로 오른 항목입니다. 한국 시간 기준이며, 한 주는 월요일부터 셉니다.</p>
+        <div role="tablist" aria-label="기간" className="fresh-tabs">
+          {sets.map((s, i) => (
+            <button key={s.p} type="button" role="tab" id={`tab-${s.p}`} aria-selected={tab === s.p} aria-controls="fresh-list" tabIndex={tab === s.p ? 0 : -1}
+              onClick={() => setTab(s.p)} onKeyDown={(e) => move(e, i)}>
+              <span className="ft-top"><b>{PERIOD[s.p]}</b><small>{range(s)}</small></span>
+              <span className="ft-num n">{num(s.list.length)}<i>건</i></span>
+              <span className="ft-bar" aria-hidden="true">{s.n1 ? <i className="b1" style={{flexGrow: s.n1}} /> : null}{s.n2 ? <i className="b2" style={{flexGrow: s.n2}} /> : null}</span>
+              <span className="ft-key"><span><i className="dot b1" />즉시 {s.n1}</span><span><i className="dot b2" />우선 {s.n2}</span></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="fresh-main" role="tabpanel" id="fresh-list" aria-labelledby={`tab-${tab}`}>
+        <div className="fresh-head">
+          <h3>{PERIOD[tab]} 확인된 취약점 <b className="n">{num(list.length)}</b></h3>
+          <Seg label="등급" value={pri} options={[[0, '전체'], [1, `즉시 ${cur.n1}`], [2, `우선 ${cur.n2}`]]} onChange={setPri} />
+        </div>
+        {list.length ? <ul>
+          {list.slice(0, MAX).map((r) => <FreshRow key={r.id} r={r} t={t} />)}
+        </ul> : (
+          <div className="fresh-none"><b>{PERIOD[tab]} 새로 확인된 {pri ? `${PRI[pri].name} 등급` : ''} 취약점이 없습니다</b>
+            <p>하루 네 번 새로 수집합니다. 다른 기간이나 아래 조치 기한을 확인해 주세요.</p></div>
+        )}
+        {next.length ? <><h4>이어서 챙길 조치 기한</h4><ul>{next.map((r) => <FreshRow key={r.id} r={r} t={t} />)}</ul></> : null}
+        {list.length > MAX ? <a className="more" href={`#/list?seen=${tab}${pri ? `&pri=${pri}` : ''}`}>{PERIOD[tab]} {num(list.length)}건 모두 보기</a> : null}
+      </div>
+    </section>
   );
 }
 

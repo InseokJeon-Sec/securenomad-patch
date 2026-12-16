@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
 OUT = ROOT / "public" / "data"
 WINDOW_DAYS = 90
+KST = timezone(timedelta(hours=9))
 UA = "PatchFirst/1.0 (+https://patch.securenomad.kr)"
 WIKI = "https://wiki.securenomad.kr"
 WIKI_REPO = "https://github.com/InseokJeon-Sec/SecureNomad.git"
@@ -228,6 +229,15 @@ def safe_refs(refs):
     return [[k, u] for _, u, k in out[:8]]
 
 
+def kst_day(ts):
+    """UTC 시각 문자열을 한국 날짜로 바꾼다."""
+    try:
+        t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        return str((t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(KST).date())
+    except (AttributeError, ValueError):
+        return ""
+
+
 def clean(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
@@ -289,7 +299,8 @@ def normalize(r):
             ssvc = [opt.get("Exploitation", "").lower(), opt.get("Automatable", "").lower(),
                     opt.get("Technical Impact", "").lower()]
     return {
-        "pub": meta.get("datePublished", "")[:10], "upd": meta.get("dateUpdated", "")[:10],
+        "pub": meta.get("datePublished", "")[:10],
+        "pubk": kst_day(meta.get("datePublished")), "upd": meta.get("dateUpdated", "")[:10],
         "cna": meta.get("assignerShortName", ""), "title": clean(cna.get("title"))[:200],
         "desc": desc[:2500], "aff": aff[:8], "affMore": max(0, len(aff) - 8), "cwes": cwes[:5],
         "cvss": cvss_of(cna.get("metrics"), "CNA") + cvss_of(cisa.get("metrics"), "CISA"),
@@ -423,6 +434,36 @@ def priority(kev, ssvc, epss, score):
     return 4, ["악용 징후와 높은 심각도가 확인되지 않음"]
 
 
+# ---------- 확인일 ----------
+
+def load_seen():
+    """등급에 처음 오른 날짜 기록. 캐시가 없으면 공개된 사이트에서 되살린다."""
+    try:
+        return json.loads((CACHE / "seen.json").read_text("utf-8"))
+    except Exception:
+        try:
+            return json.loads(fetch("https://patch.securenomad.kr/data/seen.json", tries=1, timeout=30))
+        except Exception as e:
+            print("[seen] 이전 기록이 없어 공개일로 시작:", type(e).__name__)
+            return {}
+
+
+def confirmed(cid, pri, kev_added, pubk, seen, has_history, today):
+    """한국 날짜로 이 CVE가 즉시·우선 대상이 된 날.
+
+    - KEV: CISA는 미국 낮, 즉 한국의 다음 날 새벽에 올리므로 등재일 + 1일(오늘을 넘지 않음)
+    - 그 밖: 처음 그 등급에 오른 날. 기록을 시작하기 전 항목은 공개일
+    """
+    if pri not in (1, 2):
+        return ""
+    mine = seen.setdefault(cid, {})
+    if str(pri) not in mine:
+        mine[str(pri)] = today if has_history else pubk
+    if kev_added:
+        return min(str(date.fromisoformat(kev_added) + timedelta(days=1)), today)
+    return min(mine[str(pri)] or pubk, today)
+
+
 # ---------- 실행 ----------
 
 def run(name, label, fn, status, optional=True):
@@ -482,6 +523,8 @@ def build(today, since, st, kev, news, cve, epss, nvd):
     if OUT.exists():
         shutil.rmtree(OUT)
     rows, details = [], defaultdict(dict)
+    seen, kst_today = load_seen(), str(now().astimezone(KST).date())
+    has_history = bool(seen)
     posts = news.get("posts", [])
     for cid in sorted(set(cve["items"]) | set(kev["items"])):
         c, k = cve["items"].get(cid), kev["items"].get(cid)
@@ -505,7 +548,9 @@ def build(today, since, st, kev, news, cve, epss, nvd):
                  | (16 if cid in news["items"] else 0))
         rows.append([cid, c["pub"], vendor[:60], product[:80], typ, title[:140], score, severity(score),
                      e[0] if e else None, pr, flags, k["added"] if k else "", k["due"] if k else ""])
-        d = {"p": c["pub"], "u": c["upd"], "by": c["cna"], "v": vendor, "pr": product, "ty": typ,
+        sn = confirmed(cid, pr, k["added"] if k else "", c.get("pubk") or c["pub"], seen, has_history, kst_today)
+        rows[-1].append(sn)
+        d = {"sn": sn, "p": c["pub"], "u": c["upd"], "by": c["cna"], "v": vendor, "pr": product, "ty": typ,
              "t": title, "ds": c["desc"], "af": c["aff"], "am": c["affMore"], "cw": cwes,
              "cv": scores, "m": [m["src"], m["ver"]] if m else None, "sv": c["ssvc"], "ep": e,
              "ns": n["status"], "rf": c["refs"], "pi": pr, "wy": why}
@@ -553,7 +598,7 @@ def build(today, since, st, kev, news, cve, epss, nvd):
         dump(OUT / "d" / f"{b}.json", v)
 
     # 목록: 조치 대상(1·2등급, KEV, News)은 한 파일, 나머지는 공개 월별
-    cols = ["id", "pub", "vendor", "product", "type", "title", "score", "sev", "epss", "pri", "flags", "added", "due", "ko"]
+    cols = ["id", "pub", "vendor", "product", "type", "title", "score", "sev", "epss", "pri", "flags", "added", "due", "seen", "ko"]
     main_rows, months = [], defaultdict(list)
     for r in rows:
         if is_main(r):
@@ -566,7 +611,14 @@ def build(today, since, st, kev, news, cve, epss, nvd):
         rs.sort(key=lambda r: r[1], reverse=True)
         dump(OUT / "list" / f"{mth}.json", {"cols": cols, "rows": rs})
 
+    seen = {k: v for k, v in seen.items() if k in by_id}
+    CACHE.mkdir(exist_ok=True)
+    (CACHE / "seen.json").write_text(json.dumps(seen), "utf-8")
+    dump(OUT / "seen.json", seen)
+
     # 대시보드
+    month_ago = str(now().astimezone(KST).date() - timedelta(days=31))
+    fresh = sorted((r for r in rows if r[13] >= month_ago), key=lambda r: (-r[9], r[13], r[8] or 0), reverse=True)
     recent = [r for r in rows if r[1] >= since]
     daily = {str(today - timedelta(days=i)): [0, 0, 0] for i in range(WINDOW_DAYS)}
     for r in recent:
@@ -602,7 +654,7 @@ def build(today, since, st, kev, news, cve, epss, nvd):
         "priority": [sum(r[9] == p for r in recent) for p in (1, 2, 3, 4, 0)],
         "kevMonthly": [[m, monthly.get(m, 0)] for m in reversed(ms)],
         "vendors": Counter(r[2] for r in kev90).most_common(8),
-        "queue": queue, "kevRecent": kevs[:8], "watch": watch[:8],
+        "queue": queue, "fresh": fresh, "watch": watch[:8],
         "rising": [[round(d, 4), week[r[0]], r] for d, r in rising], "points": points,
         "severity": [sev[k] for k in ("C", "H", "M", "L", "N", "")],
         "types": Counter(r[4] for r in top if r[4]).most_common(7),

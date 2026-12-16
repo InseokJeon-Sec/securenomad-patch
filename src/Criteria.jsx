@@ -29,6 +29,9 @@ export default function Criteria() {
         <div className="scroll"><table className="plain rules"><thead><tr><th scope="col">등급</th><th scope="col">조건</th><th scope="col">권장 대응</th></tr></thead>
           <tbody>{RULES.map(([p, c, a]) => <tr key={p}><th scope="row"><Pri p={p} /></th><td><ul>{c.map((x) => <li key={x}>{x}</li>)}</ul></td><td>{a}</td></tr>)}</tbody></table></div>
         <p>대표 CVSS는 발급 기관(CNA), NVD, CISA 순으로 고르고, 같은 출처에 여러 버전이 있으면 v3.1, v3.0, v4.0 순으로 씁니다. 상세 화면에서는 모든 점수를 출처와 함께 보여드립니다.</p></section>
+      <section><h2>새로 확인된 취약점</h2>
+        <p>즉시 또는 우선 등급에 오른 날을 한국 시간으로 셉니다. KEV는 미국 낮에 올라와 한국에서는 다음 날 새벽에 확인되므로 등재일 다음 날로 셉니다. 공개된 지 오래된 CVE도 새로 악용이 확인되면 그날 목록에 나옵니다.</p>
+        <p>등급 변화는 2026년 12월 16일부터 기록합니다. 그 전에 우선 등급이던 항목은 공개일을 확인일로 씁니다.</p></section>
       <section><h2>한계</h2>
         <ul>
           <li>기준값은 SecureNomad가 정한 것이며 공인된 척도가 아닙니다.</li>

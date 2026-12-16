@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react';
 import {days, kst, num, pct, target, toObj, today, useData} from './lib.js';
-import {DailyChart, DueChart, Ext, Matrix, MonthChart, Panel, PriorityBars, Rank, Seg, Table, Wait} from './parts.jsx';
+import {DailyChart, DueChart, Ext, Fresh, Matrix, MonthChart, Panel, PriorityBars, Rank, Seg, Table, Wait} from './parts.jsx';
 
 const STATE = {ok: '정상', stale: '직전 데이터', missing: '수집 전'};
 const q = encodeURIComponent;
@@ -21,7 +21,6 @@ function Kpi({href, label, value, unit = '건', note, tone = ''}) {
 export default function Dashboard() {
   const {data: d, error} = useData('dash.json');
   const [span, setSpan] = useState(30);
-  const [tab, setTab] = useState('kev');
   const v = useMemo(() => {
     if (!d) return null;
     const o = (r) => toObj(d.cols, r);
@@ -29,7 +28,7 @@ export default function Dashboard() {
     const full = d.daily.slice(0, -1), sum = (a) => a.reduce((n, x) => n + x[1], 0);
     const w1 = sum(full.slice(-7)), w0 = sum(full.slice(-14, -7));
     const queue = d.queue.map(o), t = today();
-    return {queue, kev: d.kevRecent.map(o), watch: d.watch.map(o), rising: d.rising.map(([diff, was, r]) => ({diff, was, ...o(r)})),
+    return {queue, fresh: d.fresh.map(o), watch: d.watch.map(o), rising: d.rising.map(([diff, was, r]) => ({diff, was, ...o(r)})),
       w1, w0, diff: w0 ? Math.round(((w1 - w0) / w0) * 100) : null,
       soon: queue.filter((r) => { const n = days(t, r.due); return n >= 0 && n <= 3; }).length};
   }, [d]);
@@ -50,6 +49,8 @@ export default function Dashboard() {
         <Kpi href="#/list?all=1&sort=pub" label="신규 CVE" value={v.w1} note={v.diff == null ? '어제까지 7일' : `어제까지 7일, 전주보다 ${Math.abs(v.diff)}% ${v.diff < 0 ? '감소' : '증가'}`} />
         <Kpi href="#/list?all=1&days=90" label="살펴본 CVE" value={t.window} note={`최근 ${d.days}일 공개분 전체`} />
       </div>
+
+      <Fresh rows={v.fresh} queue={v.queue} />
 
       <Panel id="h-new" className="w6" title="하루 신규 CVE" note="공개일 UTC 기준, 마지막 날은 집계 중"
         side={<Seg label="기간" value={span} options={[[30, '30일'], [90, '90일']]} onChange={setSpan} />}>
@@ -77,11 +78,10 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      <Panel id="h-first" className="w12" title="먼저 볼 취약점"
-        note={tab === 'kev' ? '최근 KEV에 오른 순서' : 'KEV에는 없지만 EPSS와 공개 PoC로 볼 때 악용 가능성이 높은 최근 CVE'}
-        side={<Seg label="목록" value={tab} options={[['kev', '악용 확인'], ['watch', '악용 전']]} onChange={setTab} />}>
-        <Table rows={v[tab]} showDate={tab === 'kev' ? 'added' : 'pub'} />
-        <a className="more" href={tab === 'kev' ? '#/list?kev=1&sort=added' : '#/list?pri=2&days=90'}>{tab === 'kev' ? `KEV ${num(t.kev)}건 모두 보기` : `우선 등급 ${num(pr[1])}건 모두 보기`}</a>
+      <Panel id="h-first" className="w12" title="악용 확인 전에 먼저 볼 취약점"
+        note={`KEV에는 없지만 EPSS와 공개 PoC로 볼 때 악용 가능성이 높은 CVE입니다. 최근 ${d.days}일 공개분`}
+        side={<a className="go" href="#/list?pri=2&days=90">우선 등급 {num(pr[1])}건 모두 보기</a>}>
+        <Table rows={v.watch} />
       </Panel>
 
       <Panel id="h-mx" className="w8" title="심각도와 악용 가능성" note={`즉시·우선 등급 중 두 점수가 모두 있는 ${num(d.points.length)}건. 세로축은 EPSS 로그 눈금`}>
