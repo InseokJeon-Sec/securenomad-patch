@@ -1,6 +1,7 @@
 import {StrictMode, useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
+import {Ext} from './parts.jsx';
 import Dashboard from './Dashboard.jsx';
 import List from './List.jsx';
 import Detail from './Detail.jsx';
@@ -54,12 +55,12 @@ function App() {
           <a className="brand" href="#/"><img src="./img/logo.svg" alt="" width="30" height="30" /><span>Patch First</span></a>
           <nav aria-label="주 메뉴">
             {nav('', '대시보드')}{nav('list', '취약점')}{nav('criteria', '산정 기준')}
-            <a href="https://wiki.securenomad.kr">위키</a>
           </nav>
           <form onSubmit={search} role="search">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
               placeholder="CVE 번호, 제품, 벤더" aria-label="취약점 검색" />
           </form>
+          <Ext className="wiki" href="https://wiki.securenomad.kr">SecureNomad 위키</Ext>
           <button className="theme" type="button" onClick={toggleTheme}>
             {theme === 'dark' ? '밝게' : '어둡게'}
           </button>

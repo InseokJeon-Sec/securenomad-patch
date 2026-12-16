@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {FLAG, PRI, PRI_ORDER, SEV, addDays, load, num, toObj, today, useData} from './lib.js';
-import {Table, Wait} from './parts.jsx';
+import {Ext, Table, Wait} from './parts.jsx';
 
 const PAGE = 50;
 const TOGGLES = [['kev', 'KEV 등재'], ['ransom', '랜섬웨어 사용'], ['poc', '공개 PoC'], ['news', 'News에서 다룸']];
@@ -104,7 +104,7 @@ export default function List({query}) {
       {hits && !hits.length ? (
         <div className="empty"><p>조건에 맞는 취약점이 없습니다.</p>
           {!full ? <button type="button" onClick={() => set({all: '1'})}>최근 90일 전체에서 찾기</button>
-            : <p>90일보다 오래된 CVE는 KEV에 있거나 News에서 다룬 것만 담고 있습니다. 그 밖의 CVE는 <a href="https://www.cve.org/">CVE.org</a>에서 찾아보세요.</p>}</div>
+            : <p>90일보다 오래된 CVE는 KEV에 있거나 News에서 다룬 것만 담고 있습니다. 그 밖의 CVE는 <Ext href="https://www.cve.org/">CVE.org</Ext>에서 찾아보세요.</p>}</div>
       ) : null}
       {hits && pages > 1 ? (
         <nav className="pager" aria-label="쪽 이동">

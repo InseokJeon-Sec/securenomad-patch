@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react';
 import {days, kst, num, pct, target, toObj, today, useData} from './lib.js';
-import {DailyChart, DueChart, Matrix, MonthChart, Panel, PriorityBars, Rank, Seg, Table, Wait} from './parts.jsx';
+import {DailyChart, DueChart, Ext, Matrix, MonthChart, Panel, PriorityBars, Rank, Seg, Table, Wait} from './parts.jsx';
 
 const STATE = {ok: '정상', stale: '직전 데이터', missing: '수집 전'};
 const q = encodeURIComponent;
@@ -97,7 +97,7 @@ export default function Dashboard() {
       </div>
 
       <Panel id="h-news" className="w6" title="주간 보안 브리핑" note="SecureNomad 위키의 News에서 다룬 CVE를 연결했습니다" side={<a className="go" href="#/list?news=1">다룬 CVE 보기</a>}>
-        <ul className="news">{d.news.map((n) => <li key={n.url}><a href={n.url}><span>{n.title}</span><small>CVE {n.n}건</small></a></li>)}</ul>
+        <ul className="news">{d.news.map((n) => <li key={n.url}><Ext href={n.url}><span>{n.title}</span><small>CVE {n.n}건</small></Ext></li>)}</ul>
       </Panel>
       <Panel id="h-src" className="w6" title="수집 상태" note="수집에 실패한 소스는 직전 데이터로 보여드립니다">
         <Sources sources={d.sources} />

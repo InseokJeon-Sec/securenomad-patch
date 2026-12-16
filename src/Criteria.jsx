@@ -1,5 +1,5 @@
 import {useData} from './lib.js';
-import {Pri} from './parts.jsx';
+import {Ext, Pri} from './parts.jsx';
 import {Sources} from './Dashboard.jsx';
 
 const RULES = [
@@ -41,7 +41,7 @@ export default function Criteria() {
         <p>KEV 전체, 최근 90일 동안 공개된 CVE, News에서 다룬 CVE를 담고 있습니다. 공개 PoC는 있는지만 표시하고, 코드와 링크는 싣지 않습니다.</p></section>
       <section><h2>소스</h2>
         <div className="scroll"><table className="plain"><thead><tr><th scope="col">소스</th><th scope="col">쓰는 항목</th></tr></thead>
-          <tbody>{USE.map(([n, u, l]) => <tr key={n}><th scope="row"><a href={l}>{n}</a></th><td>{u}</td></tr>)}</tbody></table></div>
+          <tbody>{USE.map(([n, u, l]) => <tr key={n}><th scope="row"><Ext href={l}>{n}</Ext></th><td>{u}</td></tr>)}</tbody></table></div>
         {d ? <><h3>수집 상태</h3><Sources sources={d.sources} /></> : null}</section>
     </div>
   );

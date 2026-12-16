@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {SEV, detailPath, dueState, dueText, pct, target, useData} from './lib.js';
-import {Pri, Score, Wait} from './parts.jsx';
+import {Ext, Pri, Score, Wait} from './parts.jsx';
 
 const EXP = {active: '악용 중', poc: '공개 PoC 있음', none: '확인된 악용 없음'};
 const AUTO = {yes: '가능', no: '어려움'};
@@ -10,7 +10,7 @@ const NVD = {Analyzed: '분석 완료', Modified: '분석 후 변경', 'Awaiting
 const sevOf = (s) => (s >= 9 ? 'C' : s >= 7 ? 'H' : s >= 4 ? 'M' : s > 0 ? 'L' : 'N');
 
 const Out = ({id}) => (
-  <p className="out"><a href={`https://www.cve.org/CVERecord?id=${id}`}>CVE.org 기록</a><a href={`https://nvd.nist.gov/vuln/detail/${id}`}>NVD 기록</a></p>
+  <p className="out"><Ext href={`https://www.cve.org/CVERecord?id=${id}`}>CVE.org 기록</Ext><Ext href={`https://nvd.nist.gov/vuln/detail/${id}`}>NVD 기록</Ext></p>
 );
 
 export default function Detail({id}) {
@@ -59,10 +59,10 @@ export default function Detail({id}) {
               : <p className="dim">원문에 제품 정보가 없습니다. 권고 문서를 확인해 주세요.</p>}
             {d.am ? <p className="dim">외 제품 {d.am}개는 CVE.org 기록에서 확인할 수 있습니다.</p> : null}</section>
 
-          {d.nw ? <section><h2>이 취약점을 다룬 글</h2><ul className="news">{d.nw.map((n) => <li key={n.url}><a href={n.url}>{n.title}</a></li>)}</ul></section> : null}
+          {d.nw ? <section><h2>이 취약점을 다룬 글</h2><ul className="news">{d.nw.map((n) => <li key={n.url}><Ext href={n.url}><span>{n.title}</span></Ext></li>)}</ul></section> : null}
 
           <section><h2>권고와 패치</h2>
-            {d.rf.length ? <ul className="refs">{d.rf.map(([k, u]) => <li key={u}><span>{k}</span><a href={u} rel="noopener noreferrer nofollow">{u.replace(/^https?:\/\//, '')}</a></li>)}</ul>
+            {d.rf.length ? <ul className="refs">{d.rf.map(([k, u]) => <li key={u}><span>{k}</span><Ext href={u} rel="noopener noreferrer nofollow">{u.replace(/^https?:\/\//, '')}</Ext></li>)}</ul>
               : <p className="dim">벤더 권고나 패치로 표시된 링크가 없습니다. 아래 원본 기록을 확인해 주세요.</p>}
             <Out id={id} /></section>
         </div>
@@ -78,7 +78,7 @@ export default function Detail({id}) {
           <section><h2>CISA 판단(SSVC)</h2>
             {d.sv ? <dl className="kv"><div><dt>악용</dt><dd>{EXP[d.sv[0]] || '미정'}</dd></div><div><dt>공격 자동화</dt><dd>{AUTO[d.sv[1]] || '미정'}</dd></div><div><dt>기술적 영향</dt><dd>{IMPACT[d.sv[2]] || '미정'}</dd></div></dl>
               : <p className="dim">아직 판단이 없습니다.</p>}</section>
-          {d.cw.length ? <section><h2>약점 유형</h2><p>{d.cw.map((c) => <a key={c} className="cwe" href={`https://cwe.mitre.org/data/definitions/${c.slice(4)}.html`}>{c}</a>)}</p></section> : null}
+          {d.cw.length ? <section><h2>약점 유형</h2><p>{d.cw.map((c) => <Ext key={c} className="cwe" href={`https://cwe.mitre.org/data/definitions/${c.slice(4)}.html`}>{c}</Ext>)}</p></section> : null}
         </aside>
       </div>
     </article>

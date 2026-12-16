@@ -1,6 +1,13 @@
 import {useMemo, useRef, useState} from 'react';
 import {PRI, SEV, FLAG, addDays, days, dueState, dueText, md, num, pct, target, today} from './lib.js';
 
+// 다른 사이트로 나가는 링크: 새 탭으로 열고 바깥 화살표를 붙인다
+export const Ext = ({children, className = '', rel = 'noopener', ...p}) => (
+  <a {...p} target="_blank" rel={rel} className={`ext ${className}`.trim()}>{children}
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2h-2A1.5 1.5 0 0 0 1 3.5v6A1.5 1.5 0 0 0 2.5 11h6A1.5 1.5 0 0 0 10 9.5v-2M7 1h4v4M11 1 5.5 6.5" /></svg>
+    <span className="vh"> (새 탭에서 열림)</span></a>
+);
+
 export const Pri = ({p}) => <span className={`pri p${p}`}>{PRI[p].name}</span>;
 export const Score = ({s, sev}) => s == null ? <span className="dim">없음</span>
   : <span className={`score s${sev}`} title={SEV[sev]}>{s.toFixed(1)}</span>;
