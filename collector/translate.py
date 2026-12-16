@@ -131,7 +131,9 @@ def run(texts, cache, minutes=15):
                     state = "stale"
                     break
         print(f"[ko] 사용량 입력 {used[0]:,} 출력 {used[1]:,} 토큰, 약 ${used[0]*1e-7 + used[1]*5e-7:.3f}")
-    ko = {k: v for k, v in ko.items() if k in seen}
+    # 직접 넣은 번역은 등급과 상관없이 남긴다(요청받은 CVE가 조치 대상이 아닐 수 있다)
+    mine = json.loads(SEED.read_text("utf-8"))
+    ko = {k: v for k, v in ko.items() if k in seen or k in mine}
     cache.parent.mkdir(exist_ok=True)
     cache.write_bytes(gzip.compress(json.dumps({"ko": ko, "fail": {k: v for k, v in fail.items() if k in seen}}, ensure_ascii=False).encode()))
     print(f"[ko] 새로 번역할 글 {total}개 중 {total - sum(k not in ko for k, _ in todo)}개 완료, 저장된 번역 {len(ko)}개")

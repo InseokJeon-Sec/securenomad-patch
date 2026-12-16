@@ -117,7 +117,7 @@ class Translate(unittest.TestCase):
                    "usage": {"input_tokens": 10, "output_tokens": 10}}
             return mock.MagicMock(__enter__=lambda s: mock.Mock(read=lambda: json.dumps(out).encode()))
         ko, state = self.run_with(reply, {"ANTHROPIC_API_KEY": "test-key"})
-        self.assertEqual((len(ko), state, len(sent)), (2, "ok", 1))
+        self.assertEqual((sum(v.startswith("번역 ") for v in ko.values()), state, len(sent)), (2, "ok", 1))
         self.assertEqual(sent[0][0]["model"], "claude-haiku-5-5")
 
     def test_without_key_or_credit(self):
