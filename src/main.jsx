@@ -26,10 +26,13 @@ function App() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('pf-theme', theme); } catch { /* 저장이 막힌 환경 */ }
-  }, [theme]);
+  // 기본은 밝은 화면. 방문자가 직접 바꿨을 때만 그 선택을 저장한다
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try { localStorage.setItem('pf-mode', next); } catch { /* 저장이 막힌 환경 */ }
+  };
 
   const id = route.path.toUpperCase();
   const isCve = /^CVE-\d{4}-\d{4,}$/.test(id);
@@ -57,7 +60,7 @@ function App() {
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
               placeholder="CVE 번호, 제품, 벤더" aria-label="취약점 검색" />
           </form>
-          <button className="theme" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          <button className="theme" type="button" onClick={toggleTheme}>
             {theme === 'dark' ? '밝게' : '어둡게'}
           </button>
         </div>
