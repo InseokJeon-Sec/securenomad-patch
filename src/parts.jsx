@@ -5,10 +5,10 @@ export const Pri = ({p}) => <span className={`pri p${p}`}>{PRI[p].name}</span>;
 export const Score = ({s, sev}) => s == null ? <span className="dim">없음</span>
   : <span className={`score s${sev}`} title={SEV[sev]}>{s.toFixed(1)}</span>;
 
-export const Wait = ({error, what = '데이터'}) => error
-  ? <div className="empty" role="alert"><p>{what}를 불러오지 못했다. 네트워크 연결을 확인하고 새로고침한다.</p>
+export const Wait = ({error, what = '데이터를'}) => error
+  ? <div className="empty" role="alert"><p>{what} 불러오지 못했습니다. 네트워크 연결을 확인하고 새로고침해 주세요.</p>
       <button type="button" onClick={() => window.location.reload()}>새로고침</button></div>
-  : <div className="empty" aria-live="polite"><p>불러오는 중</p></div>;
+  : <div className="empty" aria-live="polite"><p>불러오는 중입니다</p></div>;
 
 export function Panel({id, title, note, side, className = '', children}) {
   return (
@@ -218,13 +218,13 @@ export function Matrix({points}) {
   };
   return (
     <div className="matrix">
-      <div className="key"><span><i className="dot b1" />즉시</span><span><i className="dot b2" />우선</span><span><i className="dot zn" />CVSS 7 이상, EPSS 10% 이상</span><span className="dim">점을 누르면 상세가 열린다</span></div>
+      <div className="key"><span><i className="dot b1" />즉시</span><span><i className="dot b2" />우선</span><span><i className="dot zn" />CVSS 7 이상, EPSS 10% 이상</span><span className="dim">점을 누르면 상세 화면이 열립니다</span></div>
       <div className={`mplot${hit ? ' hit' : ''}`} ref={box} onMouseMove={(e) => setHit(near(e))} onMouseLeave={() => setHit(null)}
         onClick={(e) => { const q = near(e); if (q) window.location.hash = `#/${q.id}`; }}>
         <div className="zone" style={{left: `${xOf(7)}%`, height: `${yOf(0.1)}%`}} />
         {[1, 0.5, 0.1, 0.01, 0.001].map((e) => <div key={e} className="gl h" style={{top: `${yOf(e)}%`}}><em>{e * 100}%</em></div>)}
         {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => <div key={s} className="gl v" style={{left: `${xOf(s)}%`}}><em>{s}</em></div>)}
-        <svg role="img" aria-label={`즉시·우선 등급 CVE ${points.length}건의 CVSS와 EPSS 분포. 같은 내용은 취약점 목록에서 볼 수 있다.`}>
+        <svg role="img" aria-label={`즉시·우선 등급 CVE ${points.length}건의 CVSS와 EPSS 분포. 같은 내용은 취약점 목록에서 볼 수 있습니다.`}>
           {pts.map((q) => <circle key={q.id} cx={`${q.x}%`} cy={`${q.y}%`} r={q === hit ? 6 : 3.6} className={`c${q.p}${q === hit ? ' on' : ''}`} />)}
         </svg>
         {hit ? <div className={`tip ${hit.x > 65 ? 'l' : 'r'}`} style={{left: `${hit.x}%`, top: `${Math.min(hit.y, 66)}%`}} aria-hidden="true">

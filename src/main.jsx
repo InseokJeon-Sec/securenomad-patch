@@ -73,7 +73,7 @@ function App() {
           : <div className="empty"><h1>없는 페이지</h1><p><a href="#/">대시보드로 이동</a></p></div>}
       </main>
       <footer className="wrap foot">
-        <p>공개 자료를 자동으로 모아 정리한 참고 자료다. 실제 조치 전에 벤더 권고와 자산의 노출 여부를 확인해야 한다.</p>
+        <p>공개 자료를 자동으로 모아 정리한 참고 자료입니다. 실제 조치 전에 벤더 권고와 자산의 노출 여부를 꼭 확인해 주세요.</p>
         <p>This product uses the NVD API but is not endorsed or certified by the NVD.</p>
         <p>© 2026 SecureNomad, <a href="mailto:securenomad@naver.com">securenomad@naver.com</a></p>
       </footer>

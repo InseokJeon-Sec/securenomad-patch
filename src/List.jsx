@@ -64,7 +64,7 @@ export default function List({query}) {
     return by ? out.sort(by) : out;
   }, [base, rest, query.toString(), waiting]); // eslint-disable-line
 
-  if (!base) return <Wait error={error} what="목록" />;
+  if (!base) return <Wait error={error} what="목록을" />;
   const pages = hits ? Math.max(1, Math.ceil(hits.length / PAGE)) : 1;
   const cur = Math.min(Math.max(1, page), pages);
   const go = (p) => { set({page: p > 1 ? String(p) : ''}); document.getElementById('count').scrollIntoView({block: 'start'}); };
@@ -74,7 +74,7 @@ export default function List({query}) {
   return (
     <>
       <section className="lead"><h1>취약점</h1>
-        <p>기본 목록은 KEV 전체, 즉시·우선 등급, News에서 다룬 CVE {num(base.length)}건이다. 최근 90일 전체로 넓히면 {num(restN)}건을 더 찾는다.</p></section>
+        <p>기본 목록은 KEV 전체, 즉시·우선 등급, News에서 다룬 CVE {num(base.length)}건입니다. 최근 90일 전체로 넓히면 {num(restN)}건을 더 찾을 수 있습니다.</p></section>
       <div className="filters">
         <input type="search" value={text} onChange={(e) => type(e.target.value)} placeholder="CVE 번호, 제품, 벤더, 유형" aria-label="목록 안에서 검색" />
         <div className="chips" role="group" aria-label="우선순위">
@@ -97,14 +97,14 @@ export default function List({query}) {
         </div>
       </div>
       <div className="count" id="count" aria-live="polite">
-        {hits ? <b>{num(hits.length)}건</b> : restErr ? '전체 목록을 불러오지 못했다.' : '최근 90일 전체를 불러오는 중'}
+        {hits ? <b>{num(hits.length)}건</b> : restErr ? '전체 목록을 불러오지 못했습니다. 새로고침해 주세요.' : '최근 90일 전체를 불러오는 중입니다'}
         {dirty ? <button type="button" className="link" onClick={() => { window.location.replace('#/list'); }}>조건 초기화</button> : null}
       </div>
       {hits && hits.length ? <Table rows={hits.slice((cur - 1) * PAGE, cur * PAGE)} showDate={sort === 'added' ? 'added' : 'pub'} /> : null}
       {hits && !hits.length ? (
-        <div className="empty"><p>조건에 맞는 취약점이 없다.</p>
+        <div className="empty"><p>조건에 맞는 취약점이 없습니다.</p>
           {!full ? <button type="button" onClick={() => set({all: '1'})}>최근 90일 전체에서 찾기</button>
-            : <p>90일보다 오래된 CVE는 KEV에 있거나 News에서 다룬 것만 담는다. 그 밖의 CVE는 <a href="https://www.cve.org/">CVE.org</a>에서 찾는다.</p>}</div>
+            : <p>90일보다 오래된 CVE는 KEV에 있거나 News에서 다룬 것만 담고 있습니다. 그 밖의 CVE는 <a href="https://www.cve.org/">CVE.org</a>에서 찾아보세요.</p>}</div>
       ) : null}
       {hits && pages > 1 ? (
         <nav className="pager" aria-label="쪽 이동">

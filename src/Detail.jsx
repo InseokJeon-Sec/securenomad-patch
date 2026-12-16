@@ -25,7 +25,7 @@ export default function Detail({id}) {
   if (!data && error?.status !== 404) return <Wait error={error} />;
   if (!d) return (
     <div className="empty"><h1>{id}</h1>
-      <p>이 사이트가 담고 있지 않은 CVE다. KEV 전체, 최근 90일 공개분, News에서 다룬 CVE만 담는다.</p><Out id={id} /></div>
+      <p>이 사이트에 없는 CVE입니다. KEV 전체, 최근 90일 공개분, News에서 다룬 CVE만 담고 있습니다.</p><Out id={id} /></div>
   );
   const main = d.m && d.cv.find((c) => c.src === d.m[0] && c.ver === d.m[1]);
   return (
@@ -43,41 +43,41 @@ export default function Detail({id}) {
       </section>
       {d.k && (d.k.triage || d.k.ransom) ? (
         <ul className="alerts">
-          {d.k.triage ? <li>CISA가 침해 흔적 조사를 함께 요구한 항목이다. 패치만으로 끝내지 말고 이미 침해됐는지 확인해야 한다.</li> : null}
-          {d.k.ransom ? <li>랜섬웨어 공격에 쓰인 것으로 확인됐다.</li> : null}
+          {d.k.triage ? <li>CISA가 침해 흔적 조사를 함께 요구한 항목입니다. 패치만으로 끝내지 말고 이미 침해됐는지도 확인해 주세요.</li> : null}
+          {d.k.ransom ? <li>랜섬웨어 공격에 쓰인 것으로 확인됐습니다.</li> : null}
         </ul>
       ) : null}
 
       <div className="cols2">
         <div>
           <section><h2>설명</h2><h3 lang="en">{d.t}</h3><p lang="en" className="en">{d.k && d.k.desc !== d.ds ? <>{d.k.desc}<br /><br /></> : null}{d.ds}</p>
-            <p className="dim">설명은 CVE 원문(영문)이다.</p></section>
+            <p className="dim">설명은 CVE 원문(영문)입니다.</p></section>
 
           <section><h2>영향받는 제품과 버전</h2>
             {d.af.length ? <div className="scroll"><table className="plain"><thead><tr><th scope="col">제품</th><th scope="col">영향 버전</th></tr></thead>
               <tbody>{d.af.map((a, i) => <tr key={i}><th scope="row">{target(a[0], a[1])}</th><td>{a[2].length ? a[2].map((x) => <div key={x} className="n">{x}</div>) : <span className="dim">원문에 명시 없음</span>}{a[3] ? <div className="dim">외 {a[3]}개 범위</div> : null}</td></tr>)}</tbody></table></div>
-              : <p className="dim">원문에 제품 정보가 없다. 권고 문서를 확인한다.</p>}
-            {d.am ? <p className="dim">외 제품 {d.am}개는 CVE.org 기록에서 확인한다.</p> : null}</section>
+              : <p className="dim">원문에 제품 정보가 없습니다. 권고 문서를 확인해 주세요.</p>}
+            {d.am ? <p className="dim">외 제품 {d.am}개는 CVE.org 기록에서 확인할 수 있습니다.</p> : null}</section>
 
           {d.nw ? <section><h2>이 취약점을 다룬 글</h2><ul className="news">{d.nw.map((n) => <li key={n.url}><a href={n.url}>{n.title}</a></li>)}</ul></section> : null}
 
           <section><h2>권고와 패치</h2>
             {d.rf.length ? <ul className="refs">{d.rf.map(([k, u]) => <li key={u}><span>{k}</span><a href={u} rel="noopener noreferrer nofollow">{u.replace(/^https?:\/\//, '')}</a></li>)}</ul>
-              : <p className="dim">벤더 권고나 패치로 표시된 링크가 없다. 아래 원본 기록을 확인한다.</p>}
+              : <p className="dim">벤더 권고나 패치로 표시된 링크가 없습니다. 아래 원본 기록을 확인해 주세요.</p>}
             <Out id={id} /></section>
         </div>
 
         <aside>
           <section><h2>CVSS</h2>
             {d.cv.length ? <table className="plain"><tbody>{d.cv.map((c, i) => <tr key={i}><th scope="row">{SRC[c.src]}<small>v{c.ver}{c === main ? ', 대표 점수' : ''}</small></th><td className="r"><span className="sevn">{SEV[sevOf(c.score)]}</span><Score s={c.score} sev={sevOf(c.score)} /></td></tr>)}</tbody></table>
-              : <p className="dim">공개된 점수가 없다.</p>}
+              : <p className="dim">공개된 점수가 없습니다.</p>}
             {main?.vector ? <p className="vec"><code>{main.vector}</code></p> : null}
             {d.ns ? <p className="dim">NVD 상태: {NVD[d.ns] || d.ns}</p> : null}</section>
           <section><h2>EPSS</h2>
-            {d.ep ? <><p className="big n">{pct(d.ep[0])}</p><p className="dim">30일 안에 악용될 확률 추정치. 전체 CVE 가운데 {(d.ep[1] * 100).toFixed(1)} 백분위다.</p></> : <p className="dim">아직 점수가 없다.</p>}</section>
+            {d.ep ? <><p className="big n">{pct(d.ep[0])}</p><p className="dim">30일 안에 악용될 확률의 추정치입니다. 전체 CVE 가운데 {(d.ep[1] * 100).toFixed(1)} 백분위에 해당합니다.</p></> : <p className="dim">아직 점수가 없습니다.</p>}</section>
           <section><h2>CISA 판단(SSVC)</h2>
             {d.sv ? <dl className="kv"><div><dt>악용</dt><dd>{EXP[d.sv[0]] || '미정'}</dd></div><div><dt>공격 자동화</dt><dd>{AUTO[d.sv[1]] || '미정'}</dd></div><div><dt>기술적 영향</dt><dd>{IMPACT[d.sv[2]] || '미정'}</dd></div></dl>
-              : <p className="dim">아직 판단이 없다.</p>}</section>
+              : <p className="dim">아직 판단이 없습니다.</p>}</section>
           {d.cw.length ? <section><h2>약점 유형</h2><p>{d.cw.map((c) => <a key={c} className="cwe" href={`https://cwe.mitre.org/data/definitions/${c.slice(4)}.html`}>{c}</a>)}</p></section> : null}
         </aside>
       </div>

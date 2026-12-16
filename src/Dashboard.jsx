@@ -62,8 +62,8 @@ export default function Dashboard() {
         <Rank rows={d.vendors.slice(0, 6)} to={(n) => `#/list?kev=1&sort=added&q=${q(n)}`} />
       </Panel>
 
-      <Panel id="h-due" className="w8" title="KEV 조치 기한" note="등재일부터 기한까지. 미국 연방기관 기준이라 국내에서는 긴급도 참고값이다">
-        {v.queue.length ? <DueChart rows={v.queue} /> : <p className="dim">최근 2주 안에 기한이 있는 항목이 없다.</p>}
+      <Panel id="h-due" className="w8" title="KEV 조치 기한" note="막대는 등재일부터 기한까지입니다. 미국 연방기관 기준이므로 국내에서는 긴급도를 참고하는 용도로 봐주세요">
+        {v.queue.length ? <DueChart rows={v.queue} /> : <p className="dim">최근 2주 안에 기한이 있는 항목이 없습니다.</p>}
       </Panel>
       <div className="w4 stack">
         <Panel id="h-pri" title="우선순위 분포" note={`최근 ${d.days}일 공개 CVE`} side={<a className="go" href="#/criteria">산정 기준</a>}>
@@ -73,7 +73,7 @@ export default function Dashboard() {
           {v.rising.length ? <ul className="rise">{v.rising.slice(0, 5).map((r) => (
             <li key={r.id}><a href={`#/${r.id}`}><span><b>{target(r.vendor, r.product)}</b><small>{r.id}</small></span>
               <em className="n">+{(r.diff * 100).toFixed(0)}%p</em><small className="n">{pct(r.was)}에서 {pct(r.epss)}</small></a></li>
-          ))}</ul> : <p className="dim">비교할 지난주 점수가 없거나 크게 오른 CVE가 없다.</p>}
+          ))}</ul> : <p className="dim">비교할 지난주 점수가 없거나 크게 오른 CVE가 없습니다.</p>}
         </Panel>
       </div>
 
@@ -96,10 +96,10 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      <Panel id="h-news" className="w6" title="주간 보안 브리핑" note="SecureNomad 위키에서 다룬 CVE와 연결된다" side={<a className="go" href="#/list?news=1">다룬 CVE 보기</a>}>
+      <Panel id="h-news" className="w6" title="주간 보안 브리핑" note="SecureNomad 위키의 News에서 다룬 CVE를 연결했습니다" side={<a className="go" href="#/list?news=1">다룬 CVE 보기</a>}>
         <ul className="news">{d.news.map((n) => <li key={n.url}><a href={n.url}><span>{n.title}</span><small>CVE {n.n}건</small></a></li>)}</ul>
       </Panel>
-      <Panel id="h-src" className="w6" title="수집 상태" note="실패한 소스는 직전 데이터를 쓴다">
+      <Panel id="h-src" className="w6" title="수집 상태" note="수집에 실패한 소스는 직전 데이터로 보여드립니다">
         <Sources sources={d.sources} />
       </Panel>
     </div>
