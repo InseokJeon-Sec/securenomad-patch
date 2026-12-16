@@ -1,0 +1,16 @@
+{
+  "name": "patch-first",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "collect": "python3 collector/collect.py",
+    "test": "python3 -m unittest discover -s collector -p \"test_*.py\"",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "devDependencies": { "@vitejs/plugin-react": "^5.0.0", "vite": "^7.0.0" },
+  "engines": { "node": ">=20.19" }
+}

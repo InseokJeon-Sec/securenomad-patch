@@ -1,0 +1,81 @@
+import {StrictMode, useEffect, useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import './style.css';
+import Dashboard from './Dashboard.jsx';
+import List from './List.jsx';
+import Detail from './Detail.jsx';
+import Criteria from './Criteria.jsx';
+
+const parse = () => {
+  const [path, q = ''] = window.location.hash.replace(/^#\/?/, '').split('?');
+  return {path: decodeURIComponent(path), query: new URLSearchParams(q)};
+};
+
+function App() {
+  const [route, setRoute] = useState(parse);
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    let last = parse().path;
+    const on = () => {
+      const r = parse();
+      setRoute(r);
+      if (r.path !== last) window.scrollTo(0, 0);
+      last = r.path;
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('pf-theme', theme); } catch { /* 저장이 막힌 환경 */ }
+  }, [theme]);
+
+  const id = route.path.toUpperCase();
+  const isCve = /^CVE-\d{4}-\d{4,}$/.test(id);
+  const search = (e) => {
+    e.preventDefault();
+    const v = q.trim();
+    if (!v) return;
+    window.location.hash = /^CVE-\d{4}-\d{4,}$/i.test(v) ? `#/${v.toUpperCase()}` : `#/list?q=${encodeURIComponent(v)}`;
+    setQ('');
+  };
+  const nav = (to, label) => (
+    <a href={`#/${to}`} aria-current={route.path === to ? 'page' : undefined}>{label}</a>
+  );
+  return (
+    <>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main').focus(); }}>본문으로 건너뛰기</a>
+      <header className="top">
+        <div className="wrap">
+          <a className="brand" href="#/"><img src="./img/logo.svg" alt="" width="30" height="30" /><span>Patch First</span></a>
+          <nav aria-label="주 메뉴">
+            {nav('', '대시보드')}{nav('list', '취약점')}{nav('criteria', '산정 기준')}
+            <a href="https://wiki.securenomad.kr">위키</a>
+          </nav>
+          <form onSubmit={search} role="search">
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder="CVE 번호, 제품, 벤더" aria-label="취약점 검색" />
+          </form>
+          <button className="theme" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+            {theme === 'dark' ? '밝게' : '어둡게'}
+          </button>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="wrap">
+        {isCve ? <Detail key={id} id={id} />
+          : route.path === 'list' ? <List query={route.query} />
+          : route.path === 'criteria' ? <Criteria />
+          : route.path === '' ? <Dashboard />
+          : <div className="empty"><h1>없는 페이지</h1><p><a href="#/">대시보드로 이동</a></p></div>}
+      </main>
+      <footer className="wrap foot">
+        <p>공개 자료를 자동으로 모아 정리한 참고 자료다. 실제 조치 전에 벤더 권고와 자산의 노출 여부를 확인해야 한다.</p>
+        <p>This product uses the NVD API but is not endorsed or certified by the NVD.</p>
+        <p>© 2026 SecureNomad, <a href="mailto:securenomad@naver.com">securenomad@naver.com</a></p>
+      </footer>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>);

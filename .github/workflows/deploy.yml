@@ -1,0 +1,93 @@
+name: Collect and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:              # UTC. 정각은 지연·누락이 잦아 피한다
+    - cron: '17 22 * * *'      # 07:17 KST (이때만 수집 기록도 남긴다)
+    - cron: '17 4,10,16 * * *' # 13:17, 19:17, 01:17 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      summary: ${{ steps.summary.outputs.line }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: 직전 수집 데이터 복원
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: collect-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: collect-
+      - run: npm test
+      - name: 수집
+        run: python3 -u collector/collect.py
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}   # 없어도 동작한다
+      - run: npm ci
+      - run: npm run build
+      - id: summary
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          d = json.load(open("public/data/dash.json"))
+          bad = "+".join(s["id"] for s in d["sources"] if s["state"] != "ok") or "none"
+          print("line=" + ",".join(map(str, [d["generatedAt"], d["totals"]["window"], d["totals"]["kev"], d["priority"][0], d["priority"][1], bad])))
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # 하루 한 번 수집 결과를 status 브랜치에 한 줄 남긴다.
+  # 공개 저장소는 60일 동안 활동이 없으면 예약 실행이 꺼지기 때문이다. main은 건드리지 않는다.
+  record:
+    if: github.event.schedule == '17 22 * * *'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          LINE: ${{ needs.build.outputs.summary }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/status >/dev/null; then
+            git fetch --depth 1 origin status
+            git switch -C status FETCH_HEAD
+          else
+            git switch --orphan status
+            echo "generatedAt,cve90d,kev,p1,p2,failed" > history.csv
+          fi
+          echo "$LINE" >> history.csv
+          git add history.csv
+          git commit -qm "수집 기록 ${LINE%%,*}"
+          git push origin status
