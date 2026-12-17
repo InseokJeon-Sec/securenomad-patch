@@ -2,7 +2,7 @@ import {Fragment, useEffect} from 'react';
 import {dueState, dueText, kday, load, md, today, useData} from './lib.js';
 import {Ext, Wait} from './parts.jsx';
 
-// 대시보드 맨 위에 쓰이므로 미리 받아 화면이 밀리지 않게 한다
+// 대시보드 위쪽에 쓰이므로 미리 받아 화면이 밀리지 않게 한다
 load('reports/index.json').catch(() => {});
 
 // 글 안의 `코드`와 **강조**만 지원한다
@@ -105,7 +105,7 @@ export function Reports() {
   );
 }
 
-// 대시보드 맨 위: 최근 리포트의 결론과 대상 제품. 자세히 볼지 여기서 판단한다
+// 대시보드 현황 바로 아래: 최근 리포트의 결론과 대상 제품. 자세히 볼지 여기서 판단한다
 export function Latest() {
   const {data} = useData('reports/index.json');
   const r = data?.reports[0];

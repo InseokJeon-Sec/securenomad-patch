@@ -462,7 +462,7 @@ aside .dim{font-size:13.5px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
 /* 리포트 */
-.latest{background:var(--tint);border-radius:20px;padding:22px 26px 20px;margin-bottom:12px;min-width:0}
+.latest{background:var(--tint);border-radius:20px;padding:22px 26px 20px;min-width:0}
 .latest header p{display:flex;flex-wrap:wrap;gap:0 12px;font-size:14px;color:var(--ink2)}
 .latest header b{color:var(--link);font-weight:680}
 .latest h2{font-size:21px;font-weight:730;letter-spacing:-.03em;line-height:1.4}

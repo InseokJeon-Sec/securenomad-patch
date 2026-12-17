@@ -30,7 +30,7 @@ def problems(terms, reports):
         if len(ids) != len(set(ids)):
             say("같은 CVE가 두 번 나옴")
         if not 3 <= len(r["summary"]) <= 5:
-            say("summary는 대시보드 맨 위에 나오므로 3~5줄이어야 함")
+            say("summary는 대시보드에 나오므로 3~5줄이어야 함")
         bad_ids = [c for c in ids if not CVE.match(c)]
         if bad_ids:
             say(f"CVE 번호 형식 {bad_ids}")
