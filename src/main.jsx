@@ -53,7 +53,12 @@ function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main').focus(); }}>본문으로 건너뛰기</a>
       <header className="top">
         <div className="wrap">
-          <a className="brand" href="#/"><img src="./img/logo.svg" alt="" width="30" height="30" /><span>Patch First</span></a>
+          {/* 방패와 SecureNomad는 대문, Patch First는 이 사이트의 첫 화면 */}
+          <div className="brand">
+            <a className="home" href="https://securenomad.kr/" aria-label="SecureNomad 대문" title="SecureNomad 대문으로 이동"><img src="./img/logo.svg" alt="" width="30" height="30" /><span>SecureNomad</span></a>
+            <i aria-hidden="true">/</i>
+            <a className="site" href="#/">Patch First</a>
+          </div>
           <nav aria-label="주 메뉴">
             {nav('', '대시보드')}{nav('list', '취약점')}{nav('reports', '리포트')}{nav('criteria', '산정 기준')}
           </nav>
