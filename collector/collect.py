@@ -21,7 +21,7 @@ WINDOW_DAYS = 90
 KST = timezone(timedelta(hours=9))
 UA = "PatchFirst/1.0 (+https://patch.securenomad.kr)"
 WIKI = "https://wiki.securenomad.kr"
-WIKI_REPO = "https://github.com/InseokJeon-Sec/SecureNomad.git"
+WIKI_REPO = "https://github.com/InseokJeon-Sec/securenomad-wiki.git"
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}")
 CWE_KO = json.loads((Path(__file__).parent / "cwe_ko.json").read_text("utf-8"))
 

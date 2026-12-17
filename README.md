@@ -19,11 +19,11 @@
 
 ## 처음 공개하는 순서
 
-1. GitHub Desktop: **File > Add local repository**에서 이 폴더를 고르고, 안내가 나오면 **create a repository**를 누른다. 이름은 `patch-first`.
+1. GitHub Desktop: **File > Add local repository**에서 이 폴더를 고르고, 안내가 나오면 **create a repository**를 누른다. 이름은 `securenomad-patch`.
 2. **Publish repository**를 누른다. **Keep this code private**는 해제한다(무료 계정의 Pages는 공개 저장소에서만 동작한다).
 3. GitHub 저장소 **Settings > Pages > Source**를 **GitHub Actions**로 바꾼다.
 4. **Actions > Collect and deploy > Run workflow**를 누른다. 2번 직후의 첫 자동 실행은 3번 설정 전이라 실패할 수 있다.
-5. `https://inseokjeon-sec.github.io/patch-first/`에서 화면을 확인한다.
+5. `https://inseokjeon-sec.github.io/securenomad-patch/`에서 화면을 확인한다.
 6. DNS 관리 화면에서 CNAME 레코드를 추가한다: 이름 `patch`, 값 `inseokjeon-sec.github.io`.
 7. **Settings > Pages > Custom domain**에 `patch.securenomad.kr`을 넣는다. 확인이 끝나면 **Enforce HTTPS**를 켠다.
 
