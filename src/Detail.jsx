@@ -1,6 +1,7 @@
 import {useEffect} from 'react';
 import {SEV, detailPath, dueState, dueText, pct, target, useData} from './lib.js';
 import {Ext, Pri, Score, Wait} from './parts.jsx';
+import {InReports} from './Reports.jsx';
 
 const EXP = {active: '악용 중', poc: '공개 PoC 있음', none: '확인된 악용 없음'};
 const AUTO = {yes: '가능', no: '어려움'};
@@ -80,6 +81,7 @@ export default function Detail({id}) {
               : <p className="dim">원문에 제품 정보가 없습니다. 권고 문서를 확인해 주세요.</p>}
             {d.am ? <p className="dim">외 제품 {d.am}개는 CVE.org 기록에서 확인할 수 있습니다.</p> : null}</section>
 
+          <InReports id={id} />
           {d.nw ? <section><h2>이 취약점을 다룬 글</h2><ul className="news">{d.nw.map((n) => <li key={n.url}><Ext href={n.url}><span>{n.title}</span></Ext></li>)}</ul></section> : null}
 
           <section><h2>권고와 패치</h2>

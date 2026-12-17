@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import content
 import translate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -592,6 +593,7 @@ def build(today, since, st, kev, news, cve, epss, nvd):
     if state:
         st.append({"id": "ko", "name": "한글 번역", "state": state, "asOf": iso(now()), "fetchedAt": iso(now())})
     dump(OUT / "ko.json", ko)
+    content.export(dump, OUT)
 
     # 상세: 200번 단위 묶음
     for b, v in details.items():

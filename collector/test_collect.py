@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import collect as c
+import content
 import translate
 
 
@@ -142,6 +143,20 @@ class Translate(unittest.TestCase):
         self.assertEqual(self.run_with(mock.Mock(side_effect=AssertionError), {"ANTHROPIC_API_KEY": ""}), ({}, None))
         err = translate.urllib.error.HTTPError("u", 401, "no", {}, __import__("io").BytesIO(b"invalid key"))
         self.assertEqual(self.run_with(mock.Mock(side_effect=err), {"ANTHROPIC_API_KEY": "bad"}), ({}, "stale"))
+
+
+class Content(unittest.TestCase):
+    def test_reports_are_valid(self):
+        terms, reports = content.load()
+        self.assertTrue(reports)
+        self.assertEqual(content.problems(terms, reports), [])
+
+    def test_bad_source_and_term(self):
+        terms, reports = content.load()
+        r = json.loads(json.dumps(reports[0]))
+        r["items"][0]["src"] = [["x", "https://github.com/a/CVE-2026-1111"]]
+        r["items"][0]["terms"] = ["nope"]
+        self.assertEqual(len(content.problems(terms, [r])), 2)
 
 
 if __name__ == "__main__":

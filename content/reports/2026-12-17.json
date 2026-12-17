@@ -1,0 +1,555 @@
+{
+ "id": "2026-12-17",
+ "date": "2026-12-17",
+ "title": "방화벽, 가상화, 업무 시스템에 악용이 몰린 한 주",
+ "from": "2026-12-14",
+ "to": "2026-12-17",
+ "asOf": "2026-12-17 10:30",
+ "scope": "12월 14일부터 17일까지 즉시 등급에 새로 오른 24건을 모두 다뤘습니다. 영향이 큰 10건은 제품별로 자세히, 나머지 14건은 표로 정리했습니다.",
+ "summary": [
+  "CISA가 12월 16일(미국) 하루에 22건을 실제 악용 목록(KEV)에 올렸습니다. 이 가운데 18건의 조치 기한이 12월 19일입니다.",
+  "가장 먼저 볼 것은 **Cisco 방화벽(ASA, FTD)의 원격 접속 VPN**입니다. 로그인 없이 최고 권한으로 코드가 실행되고, 우회 조치가 없어 업데이트만이 해결책입니다.",
+  "vCenter, SAP, Windows 서버는 **패치만으로 끝나지 않습니다.** 이미 만들어진 계정, 위조된 로그인, 새어 나간 키는 패치해도 남으므로 침해 확인을 함께 해야 합니다."
+ ],
+ "items": [
+  {
+   "name": "Cisco Secure Firewall ASA, FTD",
+   "cves": [
+    "CVE-2026-131524"
+   ],
+   "due": "2026-12-19",
+   "score": 10.0,
+   "line": "원격 접속 VPN의 웹 서버에서 로그인 없이 코드 실행",
+   "fix": "ASA 9.20.4.54, 9.22.3.50, 9.24.10.3 등",
+   "what": [
+    "방화벽이 원격 접속 VPN을 위해 여는 웹 서버에 힙 버퍼 오버플로가 있습니다. 공격자가 로그인 없이 최고 권한(root)으로 코드를 실행할 수 있습니다.",
+    "Cisco는 고객 지원 과정에서 이 결함을 찾았고, 2026년 11월에 실제 악용을 확인했다고 밝혔습니다. 9월 보안 강화 릴리스에 이미 수정이 들어 있었지만 취약점이 있다는 사실은 12월 16일에야 공개됐습니다."
+   ],
+   "who": [
+    "SSL VPN을 켠 장비(`webvpn` 아래 `enable 인터페이스명`)",
+    "IKEv2 원격 접속 VPN에서 client services를 켠 장비(`crypto ikev2 enable ... client-services port`)",
+    "관리 서버인 FMC 소프트웨어는 영향이 없습니다."
+   ],
+   "do": [
+    "`show running-config`에서 위 두 설정이 있는지 확인합니다.",
+    "ASA 9.20은 9.20.4.54, 9.22는 9.22.3.50, 9.24는 9.24.10.3으로 올립니다.",
+    "FTD 7.4는 핫픽스 7.4.12-HZ-3, 7.6은 핫픽스 7.6.10-ES-1을 적용합니다.",
+    "ASA 9.16, 9.18, 9.23과 FTD 7.0, 7.2, 7.7, 10.0은 수정 버전이 있는 다른 계열로 옮깁니다. ASA 9.19와 FTD 7.3은 Cisco Software Checker에서 확인합니다.",
+    "9월 릴리스로 올려 둔 장비도 다시 확인합니다. 이 취약점은 막히지만 12월 16일에 함께 공개된 다른 SSL VPN 취약점 4건은 막지 못합니다."
+   ],
+   "hold": [
+    "Cisco가 제시한 우회 조치는 없습니다. 업무상 가능하다면 업데이트 전까지 해당 VPN 기능을 끄는 방법을 검토합니다."
+   ],
+   "check": [
+    "11월부터 악용됐으므로 업데이트 전에 이미 침해됐을 가능성을 열어 둡니다. Cisco 권고에는 침해 지표가 없습니다.",
+    "설정 변경 이력, 모르는 관리자 계정과 VPN 계정, 장비에서 외부로 나가는 낯선 통신을 확인합니다."
+   ],
+   "terms": [
+    "sslvpn",
+    "heap"
+   ],
+   "src": [
+    [
+     "Cisco 보안 권고",
+     "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"
+    ],
+    [
+     "Rapid7 (버전별 수정 현황)",
+     "https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd/"
+    ]
+   ]
+  },
+  {
+   "name": "VMware vCenter Server",
+   "cves": [
+    "CVE-2026-123903"
+   ],
+   "due": "2026-12-18",
+   "score": 9.8,
+   "line": "디렉터리 서비스의 인증을 우회해 관리자 권한 획득",
+   "fix": "8.0 U3m, 9.0.2.0300, 9.1.2",
+   "what": [
+    "vCenter의 계정을 보관하는 디렉터리 서비스(vmdir)에서 인증을 우회할 수 있습니다. vCenter에 네트워크로 닿을 수 있는 공격자가 관리자 권한을 얻을 수 있습니다.",
+    "11월 24일에 패치가 나왔고, 12월 15일(미국)에 실제 악용이 확인돼 KEV에 올랐습니다."
+   ],
+   "who": [
+    "vCenter 8.0 U3m 미만, 9.0.2.0300 미만, 9.1.2 미만",
+    "VMware Cloud Foundation 5.2.5 미만과 Telco Cloud 제품",
+    "vCenter 7.0은 공개된 수정 버전이 없어 Broadcom 연장 지원에 문의해야 합니다."
+   ],
+   "do": [
+    "vCenter를 8.0 U3m, 9.0.2.0300, 9.1.2 이상으로 올립니다. 9.0.2.0200은 수정 버전이 아닙니다.",
+    "Cloud Foundation 5.x는 5.2.5의 비동기 패치 절차를 따릅니다. Telco Cloud 제품은 KB463501을 봅니다.",
+    "업데이트 전에 로그와 지원 번들을 먼저 보관합니다. 재부팅하면 흔적이 사라질 수 있습니다."
+   ],
+   "hold": [
+    "우회 조치는 없습니다. 노출을 줄이려면 389, 636, 2012, 443, 5480번 포트를 관리자 네트워크에서만 닿게 제한합니다."
+   ],
+   "check": [
+    "Broadcom은 이 취약점의 침해 지표를 따로 내지 않았습니다. 아래는 같은 서비스의 직전 취약점(CVE-2026-123890) 공격을 바탕으로 한 점검 항목입니다.",
+    "누가 만들었는지 모르는 `vsphere.local` 계정, 최상위 폴더에 새로 부여된 관리자 권한",
+    "잠깐 켜졌다가 꺼진 SSH, 변경 기록에 없는 ESXi 호스트의 `authorized_keys`",
+    "인증서와 토큰 서명 키가 유출된 정황이 있으면 패치와 별도로 키를 교체합니다."
+   ],
+   "terms": [
+    "vcenter",
+    "ldap"
+   ],
+   "src": [
+    [
+     "CVE 기록 (Broadcom)",
+     "https://www.cve.org/CVERecord?id=CVE-2026-123903"
+    ],
+    [
+     "Inception Security (버전별 안내)",
+     "https://www.inceptionsecurity.com/post/vcenter-cve-2026-123903-auth-bypass"
+    ]
+   ]
+  },
+  {
+   "name": "Fortinet FortiWeb",
+   "cves": [
+    "CVE-2026-142383"
+   ],
+   "due": "2026-12-19",
+   "score": 9.8,
+   "line": "웹 방화벽 관리 화면의 로그인을 건너뛰고 관리자 요청 실행",
+   "fix": "8.0.6, 7.6.10, 7.4.14, 7.2.13",
+   "what": [
+    "FortiWeb 관리 화면에 경로 탐색 취약점이 있습니다. 로그인 검사를 하는 경로를 비켜 가 관리자 권한으로 요청을 실행할 수 있습니다.",
+    "12월 9일에 공개됐고 공개 PoC가 있습니다. CISA는 12월 16일(미국) 실제 악용을 확인해 KEV에 올렸습니다. Fortinet 권고에는 아직 악용 표시가 없습니다."
+   ],
+   "who": [
+    "FortiWeb 8.0.2~8.0.5, 7.6.5~7.6.9, 7.4.10~7.4.13, 7.2.12",
+    "7.4.13은 12월 14일에 영향 버전으로 추가됐습니다. 그 전에 안전하다고 판단했다면 다시 확인해야 합니다."
+   ],
+   "do": [
+    "8.0.6, 7.6.10, 7.4.14, 7.2.13 이상으로 올립니다.",
+    "관리 화면을 인터넷에서 접속할 수 없게 하고 관리자 네트워크에서만 허용합니다."
+   ],
+   "hold": [
+    "Fortinet이 제시한 우회 조치는 없습니다. 업데이트 전까지 관리 화면 접근을 차단합니다. 공격하려면 관리 화면에 네트워크로 닿아야 합니다."
+   ],
+   "check": [
+    "모르는 관리자 계정이 새로 생겼는지 확인합니다.",
+    "보호 정책이 꺼지거나 바뀌었는지, 관리 화면 접속 기록에 낯선 주소가 있는지 확인합니다.",
+    "침해가 의심되면 장비에 저장된 인증서의 개인 키도 교체 대상에 넣습니다."
+   ],
+   "terms": [
+    "waf",
+    "mgmt",
+    "traversal"
+   ],
+   "src": [
+    [
+     "FortiGuard PSIRT",
+     "https://fortiguard.fortinet.com/psirt/FG-IR-26-280"
+    ],
+    [
+     "Censys 권고 (수정 버전, 노출 조건)",
+     "https://censys.com/advisory/cve-2026-142383/"
+    ]
+   ]
+  },
+  {
+   "name": "SAP NetWeaver AS ABAP",
+   "cves": [
+    "CVE-2026-120017"
+   ],
+   "due": "2026-12-19",
+   "score": 10.0,
+   "line": "SAML 로그인 서명을 확인하지 않아 아무 사용자로나 로그인",
+   "fix": "SAP Note 3849308",
+   "what": [
+    "SAP이 SAML 방식의 SSO를 받을 때, 특정 설정에서 로그인 확인서의 서명을 검증하지 않습니다. 공격자가 확인서를 위조해 DDIC, SAP* 같은 최고 권한 계정으로 로그인할 수 있습니다.",
+    "SAP은 11월 10일에 패치를 냈고, 보안 업체 Onapsis가 12월 둘째 주부터 자동화된 공격을 관측했습니다."
+   ],
+   "who": [
+    "SAML 2.0 로그인을 켠 SAP NetWeaver AS ABAP, ABAP Platform(SAP_BASIS 702 이후 여러 버전)",
+    "SAML을 쓰지 않는 시스템은 해당하지 않습니다. 트랜잭션 `SAML2`에서 클라이언트별로 켜져 있는지 확인합니다."
+   ],
+   "do": [
+    "모든 시스템과 클라이언트에 SAP Note 3849308을 적용합니다. 정확한 대상 버전도 이 노트에서 확인합니다.",
+    "트랜잭션 `SAML2`에서 신뢰하는 IdP 목록과 서명 필수 설정을 점검합니다."
+   ],
+   "hold": [
+    "우회 조치는 없습니다. 위험을 줄이려면 Web Dispatcher나 앞단 프록시에서 `/sap/saml2/` 경로를 필요한 네트워크에만 열어 둡니다.",
+    "SAML이 필요 없는 클라이언트에서는 기능을 끕니다.",
+    "DDIC와 SAP* 계정을 잠그고, 사용되면 알림이 오게 합니다."
+   ],
+   "check": [
+    "IdP에는 로그인 기록이 없는데 SAP에만 SAML 로그인 기록이 있는지 비교합니다.",
+    "DDIC, SAP*, 오래 쓰지 않은 계정의 로그인을 확인합니다. 최소 11월 10일 이후 기록을 봅니다.",
+    "새로 생긴 사용자, 권한 변경, RFC 연결 변경을 확인합니다. 위조 로그인으로 바꾼 내용은 패치해도 되돌아가지 않습니다."
+   ],
+   "terms": [
+    "saml",
+    "abap"
+   ],
+   "src": [
+    [
+     "Cloud Security Alliance 연구 노트",
+     "https://labs.cloudsecurityalliance.org/research/csa-research-note-sap-netweaver-cve-2026-120017-saml-bypass/"
+    ],
+    [
+     "SecurityWeek (악용 보도)",
+     "https://www.securityweek.com/max-severity-sap-netweaver-vulnerability-exploited-in-attacks/"
+    ]
+   ]
+  },
+  {
+   "name": "Windows HTTP.sys (IIS2Bleed)",
+   "cves": [
+    "CVE-2026-145705"
+   ],
+   "due": "2026-12-19",
+   "score": 7.5,
+   "line": "IIS 서버의 메모리가 새어 나가 machineKey까지 유출 가능",
+   "fix": "2026년 12월 Windows 업데이트",
+   "what": [
+    "Windows가 HTTP 요청을 받는 HTTP.sys에 정해진 범위를 넘어 메모리를 읽는 결함이 있습니다. 로그인하지 않은 공격자가 HTTP/2나 HTTP/3 요청으로 서버 메모리 일부를 읽을 수 있습니다.",
+    "Microsoft는 정보 노출(7.5점)로 분류했습니다. 하지만 일부 ASP.NET 사이트에서는 `web.config`의 machineKey가 새고, 이 키로 코드 실행까지 이어질 수 있다고 연구진이 밝혔습니다. 그래서 점수보다 무겁게 봐야 합니다."
+   ],
+   "who": [
+    "HTTP/2나 HTTP/3을 쓰는 Windows 서버. IIS 10은 HTTPS 사이트에 HTTP/2가 기본으로 켜져 있습니다.",
+    "`web.config`에 machineKey를 직접 적어 둔 ASP.NET 사이트가 가장 위험합니다.",
+    "자동 생성된 machineKey는 이 방법으로 노출되지 않습니다."
+   ],
+   "do": [
+    "12월 8일자 보안 업데이트를 설치하고 재부팅합니다. Server 2025는 KB5134635, 2022는 KB5133464, 2019는 KB5134640입니다.",
+    "업데이트한 다음 machineKey를 교체합니다. 순서가 바뀌면 새 키가 다시 샐 수 있습니다. 서버가 여러 대면 모두 같은 새 키로 맞춥니다.",
+    "`web.config`에 적힌 데이터베이스 비밀번호 등도 함께 바꿉니다.",
+    "지난주의 NemesIIS(CVE-2026-142748)는 별개 취약점입니다. .NET Framework 12월 업데이트도 설치됐는지 확인합니다."
+   ],
+   "hold": [
+    "바로 업데이트할 수 없으면 레지스트리 `HKLM\\SYSTEM\\CurrentControlSet\\Services\\HTTP\\Parameters`의 `EnableHttp2Tls`, `EnableHttp2Cleartext`, `EnableHttp3`을 0으로 바꾸고 재부팅합니다.",
+    "서버 전체에 적용되므로 gRPC처럼 HTTP/2가 꼭 필요한 서비스는 멈춥니다. 기존 값을 먼저 적어 둡니다."
+   ],
+   "check": [
+    "IIS 작업 프로세스(`w3wp.exe`)가 `cmd.exe`나 `powershell.exe`를 실행했는지 확인합니다.",
+    "IIS 로그에서 `~1`이 들어간 짧은 파일명 요청과 바로 뒤의 206 응답을 찾습니다.",
+    "웹 폴더에 모르는 `.aspx` 파일이 있는지 봅니다.",
+    "machineKey를 바꾸면 기존 로그인이 풀리고, 이 키로 암호화한 데이터는 읽지 못할 수 있으니 미리 백업합니다."
+   ],
+   "terms": [
+    "iis",
+    "httpsys",
+    "aspnet",
+    "viewstate",
+    "machinekey",
+    "http2"
+   ],
+   "src": [
+    [
+     "Microsoft 보안 업데이트 가이드",
+     "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+    ],
+    [
+     "SOCRadar (조건과 키 교체)",
+     "https://socradar.io/blog/iis2bleed-cve-2026-145705-http-sys-iis-machinekey-leak/"
+    ]
+   ]
+  },
+  {
+   "name": "Veeam Service Provider Console",
+   "cves": [
+    "CVE-2026-58073",
+    "CVE-2026-58072"
+   ],
+   "due": "2026-12-19",
+   "score": 9.5,
+   "line": "에이전트로 위장해 자격 증명 탈취, 관리 서버에 파일 쓰기",
+   "fix": "9.3.0.35057",
+   "what": [
+    "두 취약점이 함께 악용되고 있습니다. 하나는 로그인 없이 관리 대상 에이전트로 위장해 자격 증명을 얻는 결함이고, 다른 하나는 관리 서버에 임의의 파일을 써서 코드 실행까지 이어지는 결함입니다.",
+    "Veeam은 8월 4일에 고쳤고, 캐나다 사이버 보안 센터가 12월 2일 악용 보고를 전했습니다."
+   ],
+   "who": [
+    "Veeam Service Provider Console 9.2.1.33875와 그 이전 9.x 버전",
+    "이 콘솔은 주로 백업 서비스를 제공하는 사업자가 씁니다. 직접 쓰지 않더라도 백업을 맡긴 업체가 있으면 패치 여부를 물어봅니다."
+   ],
+   "do": [
+    "9.3.0.35057 이상으로 올립니다.",
+    "콘솔 서버에 닿을 수 있는 네트워크를 꼭 필요한 곳으로 줄입니다."
+   ],
+   "hold": [
+    "Veeam이 제시한 우회 조치는 없습니다. 업데이트 전까지 외부 접근을 차단합니다."
+   ],
+   "check": [
+    "패치가 늦었다면 이미 침해됐다고 보고 점검합니다.",
+    "콘솔이 관리하는 에이전트의 자격 증명을 모두 바꿉니다.",
+    "최근 백업이 지워지거나 보존 설정이 바뀌지 않았는지, 실제로 복구되는지 확인합니다."
+   ],
+   "terms": [
+    "msp",
+    "traversal"
+   ],
+   "src": [
+    [
+     "The Tech Hacker (영향·수정 빌드)",
+     "https://thetechhacker.com/news/veeam-service-provider-console-flaws-exploited/"
+    ],
+    [
+     "Field Effect (악용 현황)",
+     "https://fieldeffect.com/blog/veeam-service-provider-console-vulnerabilities"
+    ]
+   ]
+  },
+  {
+   "name": "ONLYOFFICE Workspace",
+   "cves": [
+    "CVE-2026-142119"
+   ],
+   "due": "2026-12-18",
+   "score": 9.8,
+   "line": "Linux 설치본의 로그인 페이지에서 인증 없이 명령 실행",
+   "fix": "12.9.0",
+   "what": [
+    "ONLYOFFICE Workspace는 문서 편집과 협업을 위한 사내 포털입니다. 로그인 페이지가 ViewState의 서명을 확인하지 않아, 로그인하지 않은 공격자가 서버에서 명령을 실행할 수 있습니다.",
+    "패치가 나오기 전부터 공격에 쓰인 제로데이입니다. 침해 사고 조사 중에 발견됐고 11월에 수정 버전이 나왔습니다."
+   ],
+   "who": [
+    "Linux에서 Mono로 실행되는 Workspace(Community Server) 12.8.0 이하. 공식 Docker 이미지도 해당합니다.",
+    "ASP.NET Core로 만든 DocSpace 3.7.2는 영향이 없다고 발견 업체가 밝혔습니다."
+   ],
+   "do": [
+    "Workspace(Community Server)를 12.9.0 이상으로 올립니다.",
+    "`Web.config`에서 `enableViewStateMac`이 `true`인지, machineKey가 서버마다 다른 값으로 만들어졌는지 확인합니다."
+   ],
+   "hold": [
+    "`Web.config`에서 `enableViewStateMac`을 `true`로 바꾸고, 이 서버만의 무작위 machineKey를 넣은 뒤 재시작합니다.",
+    "포털을 VPN 안으로 옮기거나 허용한 주소에서만 접속하게 합니다.",
+    "나중에 12.9.0으로 올리면 임시로 넣은 설정은 지웁니다."
+   ],
+   "check": [
+    "로그인한 적 없는 주소에서 `/Auth.aspx`로 POST 요청이 몰리고 500 오류가 난 기록을 찾습니다.",
+    "`mono` 프로세스가 `sh`, `curl`, `wget`을 실행했는지 확인합니다.",
+    "`/var/www/onlyoffice/` 아래에 모르는 `.aspx`, `.ashx` 파일이 있는지 봅니다.",
+    "침해가 의심되면 설정에 저장된 데이터베이스와 AD 연동 계정의 비밀번호를 바꿉니다."
+   ],
+   "terms": [
+    "mono",
+    "aspnet",
+    "viewstate",
+    "machinekey"
+   ],
+   "src": [
+    [
+     "Barricade Cyber Solutions (발견 업체)",
+     "https://barricadecyber.com/onlyoffice-community-server-viewstate-rce/"
+    ],
+    [
+     "SecurityWeek",
+     "https://www.securityweek.com/cisa-urges-immediate-patching-of-onlyoffice-flaw-exploited-as-zero-day/"
+    ]
+   ]
+  },
+  {
+   "name": "Next.js",
+   "cves": [
+    "CVE-2025-29927"
+   ],
+   "due": "2026-12-19",
+   "score": 9.1,
+   "line": "미들웨어의 권한 확인을 건너뛰고 보호된 페이지에 접근",
+   "fix": "12.3.5, 13.5.9, 14.2.25, 15.2.3",
+   "what": [
+    "Next.js가 내부에서 쓰는 HTTP 헤더를 외부 요청이 흉내 내면 미들웨어가 실행되지 않습니다. 미들웨어에서만 로그인이나 권한을 확인하는 서비스는 그 확인을 통째로 건너뛰게 됩니다.",
+    "2025년 3월에 공개된 취약점이지만 이번에 실제 악용이 확인됐습니다. 30일 안에 악용될 확률(EPSS)이 99%로 매우 높습니다."
+   ],
+   "who": [
+    "미들웨어에서 권한을 확인하는 Next.js 11.1.4 이상 12.3.5 미만, 13.5.9 미만, 14.2.25 미만, 15.2.3 미만",
+    "외주로 만든 홈페이지나 사내 도구에 들어 있는 경우가 많으니 개발팀과 외주사에 버전을 물어봅니다."
+   ],
+   "do": [
+    "쓰는 계열에 맞춰 12.3.5, 13.5.9, 14.2.25, 15.2.3 이상으로 올리고 다시 배포합니다.",
+    "데이터를 읽고 쓰는 API에서도 권한을 다시 확인하도록 고칩니다."
+   ],
+   "hold": [
+    "프록시나 웹 방화벽에서 `x-middleware-subrequest` 헤더가 들어 있는 외부 요청을 차단합니다."
+   ],
+   "check": [
+    "접속 기록에 헤더가 남는다면 `x-middleware-subrequest`가 들어온 요청을 찾습니다.",
+    "로그인하지 않은 주소에서 관리자 페이지가 정상 응답(200)한 기록이 있는지 봅니다."
+   ],
+   "terms": [
+    "middleware"
+   ],
+   "src": [
+    [
+     "Next.js 보안 권고",
+     "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
+    ]
+   ]
+  },
+  {
+   "name": "F5 BIG-IP",
+   "cves": [
+    "CVE-2026-41225"
+   ],
+   "due": "2026-12-19",
+   "score": 7.2,
+   "line": "관리자 계정으로 iControl REST를 통해 임의 명령 실행",
+   "fix": "21.0.0.2, 17.5.1.6, 17.1.3.2",
+   "what": [
+    "Manager 이상의 권한을 가진 계정이 관리 API(iControl REST)로 임의의 명령을 실행하게 하는 설정을 만들 수 있습니다.",
+    "높은 권한이 있어야 하므로 단독으로 침입하는 데에는 쓰기 어렵습니다. 훔친 계정이나 다른 취약점과 엮어 장비를 완전히 장악하는 단계에서 쓰일 수 있습니다."
+   ],
+   "who": [
+    "BIG-IP 21.0.0.2 미만, 17.5.1.6 미만, 17.1.3.2 미만, 16.1 계열",
+    "16.1 계열은 수정 버전이 표시되지 않아 지원되는 계열로 옮겨야 합니다."
+   ],
+   "do": [
+    "21.0.0.2, 17.5.1.6, 17.1.3.2 이상으로 올립니다.",
+    "Manager 이상의 계정 목록을 점검하고, 자동화용 계정의 권한을 필요한 만큼으로 줄입니다."
+   ],
+   "hold": [
+    "서비스용 주소(self IP)에서 iControl REST 접근을 막습니다.",
+    "관리 포트는 관리자 네트워크에서만 닿게 합니다."
+   ],
+   "check": [
+    "모르는 관리 계정과 최근에 만들어진 스크립트, 설정 객체를 확인합니다.",
+    "iControl REST 접속 기록에서 평소와 다른 주소를 찾습니다."
+   ],
+   "terms": [
+    "bigip",
+    "mgmt"
+   ],
+   "src": [
+    [
+     "F5 보안 권고 K000160916",
+     "https://my.f5.com/manage/s/article/K000160916"
+    ],
+    [
+     "싱가포르 CSA (완화 조치)",
+     "https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-056/"
+    ]
+   ]
+  }
+ ],
+ "rest": [
+  [
+   "CVE-2022-0342",
+   "Zyxel 방화벽",
+   "웹 인증을 우회해 관리자 접근",
+   "USG/ZyWALL 4.70, USG FLEX·ATP·VPN 5.20보다 높은 펌웨어로 업데이트. 관리 화면 외부 노출 차단",
+   "2026-12-19",
+   "mgmt"
+  ],
+  [
+   "CVE-2026-86934",
+   "Claris FileMaker Server",
+   "꺼 둔 XML 웹 게시 기능에 접근",
+   "26.0.3 이상으로 업데이트. 그 전에는 외부에서 `/fmi/xml` 접근 차단",
+   "2026-12-19",
+   null
+  ],
+  [
+   "CVE-2024-38474",
+   "Apache HTTP Server",
+   "`mod_rewrite` 규칙에 따라 스크립트 실행 또는 소스 노출",
+   "2.4.60 이상으로 업데이트. 일부 RewriteRule이 동작하지 않을 수 있어 사전 시험 필요",
+   "2026-12-19",
+   null
+  ],
+  [
+   "CVE-2023-45648",
+   "Apache Tomcat",
+   "요청 스머글링",
+   "11.0.0-M12, 10.1.14, 8.5.94 이상으로 업데이트. 9.0 계열은 권고마다 경계 버전 표기가 달라 최신 버전 권장",
+   "2026-12-19",
+   "smuggling"
+  ],
+  [
+   "CVE-2024-37152",
+   "Argo CD",
+   "로그인 없이 일부 설정 노출",
+   "2.11.3, 2.10.12, 2.9.17 이상으로 업데이트",
+   "2026-12-19",
+   "gitops"
+  ],
+  [
+   "CVE-2025-46337",
+   "ADOdb (PHP 라이브러리)",
+   "PostgreSQL을 쓸 때 SQL 인젝션",
+   "5.22.9 이상으로 업데이트. `composer.lock`에서 사용 여부 확인",
+   "2026-12-19",
+   "sqli"
+  ],
+  [
+   "CVE-2025-4388",
+   "Liferay Portal, DXP",
+   "마켓플레이스 구성요소 XSS",
+   "Portal 7.4.3.131, DXP 2024.Q4.5 등 영향 범위보다 높은 버전으로 업데이트",
+   "2026-12-19",
+   "xss"
+  ],
+  [
+   "CVE-2025-4576",
+   "Liferay Portal, DXP",
+   "블로그 구성요소 XSS",
+   "Portal 7.4.3.133, DXP 2025.Q1.4 등 영향 범위보다 높은 버전으로 업데이트",
+   "2026-12-19",
+   "xss"
+  ],
+  [
+   "CVE-2022-26771",
+   "Apple iOS, iPadOS, tvOS, watchOS",
+   "앱이 커널 권한으로 코드 실행",
+   "iOS·iPadOS 15.5, tvOS 15.5, watchOS 8.6 이상 확인. 오래된 업무용 기기 점검",
+   "2026-12-19",
+   null
+  ],
+  [
+   "CVE-2022-32793",
+   "Apple iOS, macOS 등",
+   "앱이 커널 메모리 노출",
+   "iOS·iPadOS 15.6, macOS 12.5, tvOS 15.6, watchOS 8.7 이상 확인",
+   "2026-12-19",
+   null
+  ],
+  [
+   "CVE-2025-4123",
+   "Grafana",
+   "XSS와 오픈 리다이렉트, 조건에 따라 SSRF",
+   "쓰는 계열의 보안 수정 버전으로 업데이트. 익명 접근이 필요 없으면 끄기",
+   "2026-12-30",
+   "xss"
+  ],
+  [
+   "CVE-2025-54249",
+   "Adobe Experience Manager",
+   "낮은 권한으로 SSRF",
+   "6.5.23.0보다 높은 버전으로 업데이트(APSB25-90)",
+   "2026-12-30",
+   "ssrf"
+  ],
+  [
+   "CVE-2024-25608",
+   "Liferay Portal, DXP",
+   "오픈 리다이렉트",
+   "Portal 7.4.3.18, DXP 7.4 업데이트 18보다 높은 버전으로 업데이트",
+   "2026-12-30",
+   "xss"
+  ],
+  [
+   "CVE-2024-3157",
+   "Google Chrome 등 Chromium 브라우저",
+   "샌드박스 탈출",
+   "Chrome 123.0.6312.122 이상 확인. 자동 업데이트가 꺼진 PC 점검",
+   "2026-12-30",
+   null
+  ]
+ ],
+ "note": [
+  "같은 기간 우선 등급에도 20건이 올랐습니다. D-Link, Tenda, TRENDnet, Netis 같은 공유기와 카메라가 대부분입니다. 지사나 재택 환경에 이런 장비가 있으면 관리 화면의 외부 접속을 끄고 교체를 검토해 주세요. 업무용 장비로는 DrayTek Vigor2962(CVE-2026-151937)가 포함돼 있습니다.",
+  "조치 기한은 미국 연방기관에 적용되는 날짜입니다. 국내 조직에는 의무가 아니지만, 공격이 이미 진행 중이라는 신호로 보시면 됩니다.",
+  "CVSS는 발급 기관의 점수를 우선했습니다. Cisco는 사이트 수집 시점에 점수가 없어 Cisco 권고의 10.0을 썼습니다."
+ ],
+ "src": [
+  [
+   "CISA KEV 추가 알림 (12월 16일)",
+   "https://www.cisa.gov/news-events/alerts/2026/12/16/cisa-adds-22-known-exploited-vulnerabilities-catalog"
+  ]
+ ]
+}

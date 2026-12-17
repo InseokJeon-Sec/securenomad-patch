@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'react';
 import {days, kst, num, pct, target, toObj, today, useData} from './lib.js';
 import {DailyChart, DueChart, Ext, Fresh, Matrix, MonthChart, Panel, DueCalendar, Funnel, Rank, Seg, Table, Trend, VendorDots, Wait} from './parts.jsx';
+import {Latest} from './Reports.jsx';
 
 const STATE = {ok: '정상', stale: '직전 데이터', missing: '수집 전'};
 const q = encodeURIComponent;
@@ -48,6 +49,8 @@ export default function Dashboard() {
             <Trend tone="t-cve" href="#/list?all=1&sort=pub" label="신규 CVE" values={v.cveWeeks} prev={v.cveWeeks.at(-2)} note="어제까지 7일" />
           </div></section>
       </div>
+
+      <Latest />
 
       <Fresh rows={v.fresh} queue={v.queue} />
 

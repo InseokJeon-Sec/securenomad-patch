@@ -6,6 +6,7 @@ import Dashboard from './Dashboard.jsx';
 import List from './List.jsx';
 import Detail from './Detail.jsx';
 import Criteria from './Criteria.jsx';
+import {Report, Reports} from './Reports.jsx';
 
 const parse = () => {
   const [path, q = ''] = window.location.hash.replace(/^#\/?/, '').split('?');
@@ -45,7 +46,7 @@ function App() {
     setQ('');
   };
   const nav = (to, label) => (
-    <a href={`#/${to}`} aria-current={route.path === to ? 'page' : undefined}>{label}</a>
+    <a href={`#/${to}`} aria-current={route.path === to || (to && route.path.startsWith(`${to}/`)) ? 'page' : undefined}>{label}</a>
   );
   return (
     <>
@@ -54,7 +55,7 @@ function App() {
         <div className="wrap">
           <a className="brand" href="#/"><img src="./img/logo.svg" alt="" width="30" height="30" /><span>Patch First</span></a>
           <nav aria-label="주 메뉴">
-            {nav('', '대시보드')}{nav('list', '취약점')}{nav('criteria', '산정 기준')}
+            {nav('', '대시보드')}{nav('list', '취약점')}{nav('reports', '리포트')}{nav('criteria', '산정 기준')}
           </nav>
           <form onSubmit={search} role="search">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
@@ -70,6 +71,8 @@ function App() {
         {isCve ? <Detail key={id} id={id} />
           : route.path === 'list' ? <List query={route.query} />
           : route.path === 'criteria' ? <Criteria />
+          : route.path === 'reports' ? <Reports />
+          : route.path.startsWith('reports/') ? <Report key={route.path} id={route.path.slice(8)} />
           : route.path === '' ? <Dashboard />
           : <div className="empty"><h1>없는 페이지</h1><p><a href="#/">대시보드로 이동</a></p></div>}
       </main>

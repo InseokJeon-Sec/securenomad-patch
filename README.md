@@ -10,6 +10,8 @@
 | `collector/collect.py` | 수집, 우선순위 산정, JSON 생성 (Python 표준 라이브러리만 사용) |
 | `collector/cwe_ko.json` | CWE 번호와 한글 유형 이름 |
 | `collector/translate.py` | CVE 설명 한글 번역 (Claude API). `ko_seed.json`은 기본 번역 |
+| `content/` | 수동으로 쓰는 요약 리포트(`reports/`)와 관련 지식(`terms.json`) |
+| `collector/content.py` | 리포트 검사와 내보내기. 잘못된 내용이 있으면 배포를 멈춘다 |
 | `src/` | 화면 (React, Vite) |
 | `.github/workflows/deploy.yml` | 하루 4회 자동 수집·배포 (07:17, 13:17, 19:17, 01:17 KST) |
 
