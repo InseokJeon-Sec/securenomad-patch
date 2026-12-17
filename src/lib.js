@@ -44,6 +44,12 @@ export const num = (n) => Number(n).toLocaleString('ko-KR');
 export const pct = (e) => (e == null ? '' : e < 0.001 ? '0.1% 미만' : `${(e * 100).toFixed(e < 0.1 ? 1 : 0)}%`);
 export const md = (d) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : '');
 export const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
+// 오늘 0건이 정말 0건인지, 아직 수집 전인지 구분한다. CISA는 한국 새벽에 KEV를 올리므로
+// 그날 아침 7시(첫 예약 수집) 이후에 KEV를 받아 왔어야 오늘 자료가 있다고 본다
+export const notYet = (fetchedAt, t = today()) => {
+  const at = fetchedAt ? new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short'}).format(new Date(fetchedAt)) : '';
+  return at >= `${t} 07:00` ? '' : at.startsWith(t) ? '오늘 아침 자료를 아직 수집하지 않았습니다' : '아직 오늘 자료를 수집하지 않았습니다';
+};
 export const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 // 오늘, 이번 주(월요일부터), 이번 달의 시작일. 모두 한국 시간

@@ -1,5 +1,5 @@
 import {useMemo, useRef, useState} from 'react';
-import {PERIOD, PRI, SEV, FLAG, addDays, days, dueState, dueText, kday, md, periodStart, num, pct, target, today} from './lib.js';
+import {PERIOD, PRI, SEV, FLAG, addDays, days, dueState, dueText, kday, kst, md, notYet, periodStart, num, pct, target, today} from './lib.js';
 
 // 다른 사이트로 나가는 링크: 새 탭으로 열고 바깥 화살표를 붙인다
 export const Ext = ({children, className = '', rel = 'noopener', ...p}) => (
@@ -87,7 +87,7 @@ const FreshRow = ({r, t}) => (
 );
 
 // 새로 확인된 취약점: 왼쪽에서 기간을 고르면 오른쪽 목록이 바뀐다
-export function Fresh({rows, queue}) {
+export function Fresh({rows, queue, fetchedAt}) {
   const t = today();
   const sets = useMemo(() => Object.keys(PERIOD).map((p) => {
     const from = periodStart(p, t), list = rows.filter((r) => r.seen >= from && r.seen <= t);
@@ -96,6 +96,7 @@ export function Fresh({rows, queue}) {
   const [tab, setTab] = useState(() => (sets.find((s) => s.list.length) ?? sets[0]).p);
   const [pri, setPri] = useState(0);
   const cur = sets.find((s) => s.p === tab);
+  const wait = sets[0].list.length ? '' : notYet(fetchedAt, t);
   const list = cur.list.filter((r) => !pri || r.pri === pri);
   const MAX = 7;
   // 목록이 짧으면 곧 기한이 오는 KEV로 자리를 채운다
@@ -119,21 +120,25 @@ export function Fresh({rows, queue}) {
             <button key={s.p} type="button" role="tab" id={`tab-${s.p}`} aria-selected={tab === s.p} aria-controls="fresh-list" tabIndex={tab === s.p ? 0 : -1}
               onClick={() => setTab(s.p)} onKeyDown={(e) => move(e, i)}>
               <span className="ft-top"><b>{PERIOD[s.p]}</b><small>{range(s)}</small></span>
+              {wait && s.p === 'day' ? <><span className="ft-wait">수집 전</span><span className="ft-note">{wait}</span></> : <>
               <span className="ft-num n">{num(s.list.length)}<i>건</i></span>
               <span className="ft-bar" aria-hidden="true">{s.n1 ? <i className="b1" style={{flexGrow: s.n1}} /> : null}{s.n2 ? <i className="b2" style={{flexGrow: s.n2}} /> : null}</span>
-              <span className="ft-key"><span><i className="dot b1" />즉시 {s.n1}</span><span><i className="dot b2" />우선 {s.n2}</span></span>
+              <span className="ft-key"><span><i className="dot b1" />즉시 {s.n1}</span><span><i className="dot b2" />우선 {s.n2}</span></span></>}
             </button>
           ))}
         </div>
       </div>
       <div className="fresh-main" role="tabpanel" id="fresh-list" aria-labelledby={`tab-${tab}`}>
         <div className="fresh-head">
-          <h3>{PERIOD[tab]} 확인된 취약점 <b className="n">{num(list.length)}</b></h3>
+          <h3>{PERIOD[tab]} 확인된 취약점 {wait && tab === 'day' ? null : <b className="n">{num(list.length)}</b>}</h3>
           <Seg label="등급" value={pri} options={[[0, '전체'], [1, `즉시 ${cur.n1}`], [2, `우선 ${cur.n2}`]]} onChange={setPri} />
         </div>
         {list.length ? <ul>
           {list.slice(0, MAX).map((r) => <FreshRow key={r.id} r={r} t={t} />)}
-        </ul> : (
+        </ul> : wait && tab === 'day' ? (
+          <div className="fresh-none"><b>{wait}</b>
+            <p>{fetchedAt ? `마지막 수집은 ${kst(fetchedAt)}입니다. ` : ''}수집이 끝나면 오늘 확인된 취약점이 여기에 나옵니다.</p></div>
+        ) : (
           <div className="fresh-none"><b>{PERIOD[tab]} 새로 확인된 {pri ? `${PRI[pri].name} 등급` : ''} 취약점이 없습니다</b>
             <p>하루 네 번 새로 수집합니다. 다른 기간이나 아래 조치 기한을 확인해 주세요.</p></div>
         )}

@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {days, kst, num, pct, target, toObj, today, useData} from './lib.js';
+import {days, kst, notYet, num, pct, target, toObj, today, useData} from './lib.js';
 import {DailyChart, DueChart, Ext, Fresh, Matrix, MonthChart, Panel, DueCalendar, Funnel, Rank, Seg, Table, Trend, VendorDots, Wait} from './parts.jsx';
 import {Latest} from './Reports.jsx';
 
@@ -26,7 +26,7 @@ export default function Dashboard() {
     const cveWeeks = Array.from({length: 12}, (_, i) => full.slice(full.length - 7 * (12 - i), full.length - 7 * (11 - i)).reduce((a, b) => a + b, 0));
     const queue = d.queue.map(o), t = today();
     return {queue, fresh: d.fresh.map(o), watch: d.watch.map(o), rising: d.rising.map(([diff, was, r]) => ({diff, was, ...o(r)})),
-      cveWeeks, now: d.fresh.map(o).filter((r) => r.seen === t),
+      cveWeeks, kevAt: d.sources.find((s) => s.id === 'kev')?.fetchedAt, wait: notYet(d.sources.find((s) => s.id === 'kev')?.fetchedAt, t), now: d.fresh.map(o).filter((r) => r.seen === t),
       soon: queue.filter((r) => { const n = days(t, r.due); return n >= 0 && n <= 3; }).length};
   }, [d]);
   if (!d) return <Wait error={error} />;
@@ -35,7 +35,7 @@ export default function Dashboard() {
     <div className="dash">
       <div className="title">
         <div><h1>지금 조치할 취약점</h1>
-          <p className="say">{v.now.length ? <>오늘 <b>{num(v.now.length)}건</b>이 새로 확인됐고</> : <>오늘 새로 확인된 것은 없고</>}, 3일 안에 조치 기한이 오는 취약점은 <b>{num(v.soon)}건</b>입니다.</p></div>
+          <p className="say">{v.now.length ? <>오늘 <b>{num(v.now.length)}건</b>이 새로 확인됐고</> : v.wait ? <>{v.wait}</> : <>오늘 새로 확인된 것은 없고</>}{v.wait && !v.now.length ? '. ' : ', '}3일 안에 조치 기한이 오는 취약점은 <b>{num(v.soon)}건</b>입니다.</p></div>
         <p className="stamp"><span className={`st ${ok === d.sources.length ? 'ok' : 'stale'}`}>소스 {d.sources.length}개 중 {ok}개 정상</span><span>{kst(d.generatedAt)} 갱신</span></p>
       </div>
 
@@ -52,7 +52,7 @@ export default function Dashboard() {
 
       <Latest />
 
-      <Fresh rows={v.fresh} queue={v.queue} />
+      <Fresh rows={v.fresh} queue={v.queue} fetchedAt={v.kevAt} />
 
       <Panel id="h-new" className="w6" title="하루 신규 CVE" note="공개일 UTC 기준, 마지막 날은 집계 중"
         side={<Seg label="기간" value={span} options={[[30, '30일'], [90, '90일']]} onChange={setSpan} />}>
