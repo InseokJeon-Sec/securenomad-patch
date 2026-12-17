@@ -147,7 +147,7 @@ export function Fresh({rows, queue}) {
 // 조치 기한표: KEV 등재일부터 기한까지를 막대로, 오늘을 세로 띠로 그린다
 export function DueChart({rows}) {
   const [all, setAll] = useState(false);
-  const FOLD = 10;
+  const FOLD = 12;
   const t = today();
   const sorted = [...rows].sort((a, b) => {
     const x = days(t, a.due), y = days(t, b.due);
@@ -189,22 +189,103 @@ export function DueChart({rows}) {
   );
 }
 
-export function PriorityBars({counts, total}) {
-  const order = [1, 2, 3, 4, 0];
+// 전체에서 지금 조치할 것까지 좁혀지는 흐름. 폭은 건수의 0.3제곱에 비례한다
+export function Funnel({counts, days: n}) {
+  const [p1, p2, p3, p4, p0] = counts;
+  const total = p1 + p2 + p3 + p4 + p0;
+  const steps = [
+    {k: 'all', name: '공개된 CVE', desc: `최근 ${n}일 전체`, v: total, to: `#/list?all=1&days=${n}`},
+    {k: 'plan', name: '살펴볼 것', desc: '계획 등급 이상', v: p1 + p2 + p3, to: `#/list?pri=1,2,3&days=${n}`},
+    {k: 'high', name: '앞당겨 볼 것', desc: '우선 등급 이상', v: p1 + p2, to: `#/list?pri=1,2&days=${n}`},
+    {k: 'now', name: '지금 조치', desc: '실제 악용 확인', v: p1, to: `#/list?pri=1&days=${n}`},
+  ];
+  const H = 100;
+  const h = steps.map((s) => Math.max(5, (s.v / total) ** 0.3 * H));
+  // 각 단계는 평평하게, 경계에서만 부드럽게 좁아진다
+  const W = 100 / steps.length, e = W * 0.3;
+  const edge = (sign) => h.map((x, i) => {
+    const y = H / 2 + (sign * x) / 2, x0 = i * W, x1 = (i + 1) * W;
+    const next = h[i + 1] == null ? null : H / 2 + (sign * h[i + 1]) / 2;
+    return {x0, x1, y, next};
+  });
+  const up = edge(-1), dn = edge(1);
+  let d = `M0 ${up[0].y}`;
+  up.forEach((p) => { d += p.next == null ? ` L${p.x1} ${p.y}` : ` L${p.x1 - e} ${p.y} C${p.x1} ${p.y} ${p.x1} ${p.next} ${p.x1 + e} ${p.next}`; });
+  [...dn].reverse().forEach((p, i, a) => {
+    if (i === 0) d += ` L${p.x1} ${p.y}`;
+    const prev = a[i + 1];
+    d += prev ? ` L${p.x0 + e} ${p.y} C${p.x0} ${p.y} ${p.x0} ${prev.y} ${p.x0 - e} ${prev.y}` : ` L0 ${p.y} Z`;
+  });
   return (
-    <div className="pbar">
-      <div className="pbar-track" aria-hidden="true">
-        {order.map((p, i) => <i key={p} className={`b${p}`} style={{flexGrow: counts[i], minWidth: counts[i] ? 5 : 0}} />)}
-      </div>
-      <ul>
-        {order.map((p, i) => (
-          <li key={p}><a href={`#/list?pri=${p}&days=90`}><i className={`dot b${p}`} /><b>{PRI[p].name}</b><span>{PRI[p].desc}</span>
-            <em className="n">{num(counts[i])}</em><small className="n">{((counts[i] / total) * 100).toFixed(1)}%</small></a></li>
-        ))}
-      </ul>
+    <div className="funnel">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="fg" x1="0" x2="1"><stop offset=".2" className="g0" /><stop offset=".3" className="g1" /><stop offset=".455" className="g1" /><stop offset=".545" className="g2" /><stop offset=".705" className="g2" /><stop offset=".795" className="g3" /></linearGradient></defs>
+        <path d={d} fill="url(#fg)" />
+      </svg>
+      <ol>{steps.map((s, i) => (
+        <li key={s.k}><a href={s.to} className={`f-${s.k}`}><span>{s.name}</span><b className="n">{num(s.v)}</b>
+          <small>{s.desc}{i ? <em className="n">{((s.v / total) * 100).toFixed(s.v / total < 0.01 ? 2 : 1)}%</em> : null}</small></a></li>
+      ))}</ol>
     </div>
   );
 }
+
+// 조치 기한 달력: 지난주부터 다음 주까지 3주. 날짜를 고르면 아래에 항목이 나온다
+export function DueCalendar({rows}) {
+  const t = today(), from = addDays(periodStart('week', t), -7);
+  const cells = Array.from({length: 21}, (_, i) => { const d = addDays(from, i); return {d, list: rows.filter((r) => r.due === d)}; });
+  const [sel, setSel] = useState(() => (cells.find((c) => c.d >= t && c.list.length) ?? cells.find((c) => c.d === t)).d);
+  const cur = cells.find((c) => c.d === sel);
+  return (
+    <div className="cal">
+      <div className="cal-h" aria-hidden="true">{['월', '화', '수', '목', '금', '토', '일'].map((x) => <span key={x}>{x}</span>)}</div>
+      <div className="cal-g">
+        {cells.map((c) => (
+          <button type="button" key={c.d} disabled={!c.list.length} aria-pressed={sel === c.d} onClick={() => setSel(c.d)}
+            className={`${c.list.length ? dueState(c.d) : ''}${c.d === t ? ' now' : ''}`}
+            aria-label={`${kday(c.d)} 기한 ${c.list.length}건`}><small>{Number(c.d.slice(8))}</small>{c.list.length ? <b>{c.list.length}</b> : null}</button>
+        ))}
+      </div>
+      <div className="cal-d" aria-live="polite">{cur.list.length ? <><b>{md(cur.d)} {dueText(cur.d)}</b>
+        {cur.list.slice(0, 2).map((r) => <a key={r.id} href={`#/${r.id}`}>{target(r.vendor, r.product)}</a>)}
+        {cur.list.length > 2 ? <span className="dim">외 {cur.list.length - 2}건</span> : null}</> : <span className="dim">3주 안에 기한이 있는 항목이 없습니다</span>}</div>
+    </div>
+  );
+}
+
+// 추세: 최근 12주의 작은 면 그래프와 이번 값
+export function Trend({href, label, values, note, prev, tone}) {
+  const top = Math.max(...values, 1), last = values.at(-1), n = values.length;
+  const pt = values.map((v, i) => [(i / (n - 1)) * 100, 36 - (v / top) * 32]);
+  const line = pt.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('');
+  const diff = prev ? Math.round(((last - prev) / prev) * 100) : null;
+  return (
+    <a className={`trend ${tone}`} href={href}>
+      <span className="tr-l">{label}</span>
+      <span className="tr-v"><b className="n">{num(last)}</b>{diff == null ? null : <em>{diff === 0 ? '전주와 같음' : `전주보다 ${Math.abs(diff)}% ${diff < 0 ? '감소' : '증가'}`}</em>}</span>
+      <span className="tr-c"><svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={`최근 ${n}주: ${values.join(', ')}`}><path className="ar" d={`${line}L100 40L0 40Z`} /><path className="ln" d={line} vectorEffect="non-scaling-stroke" /></svg><i style={{top: `${(pt.at(-1)[1] / 40) * 100}%`}} /></span>
+      <small>{note}</small>
+    </a>
+  );
+}
+
+// 벤더마다 언제 KEV에 올랐는지: 원 크기는 그 주의 건수
+export function VendorDots({rows, to}) {
+  const t = today(), n = rows[0]?.[1].length ?? 0;
+  return (
+    <div className="vdots">
+      <ul>{rows.map(([name, w]) => (
+        <li key={name}><a href={to(name)} aria-label={`${name} ${w.reduce((a, b) => a + b, 0)}건`}><span>{name}</span>
+          <span className="vd-t" aria-hidden="true">{w.map((c, i) => <i key={i} title={c ? `${md(addDays(t, -7 * (n - i) + 1))}부터 한 주 ${c}건` : undefined}>{c ? <u style={{width: 7 + Math.min(c, 5) * 2.6, height: 7 + Math.min(c, 5) * 2.6, opacity: 0.45 + (i / n) * 0.55}} /> : null}</i>)}</span>
+          <b className="n">{w.reduce((a, b) => a + b, 0)}</b></a></li>
+      ))}</ul>
+      <div className="vd-x" aria-hidden="true"><span>12주 전</span><span>이번 주</span></div>
+    </div>
+  );
+}
+
+// 매월 둘째 화요일. Microsoft 등 여러 벤더의 정기 업데이트 날
+const patchDay = (d) => { const x = new Date(`${d}T00:00:00Z`); return x.getUTCDay() === 2 && x.getUTCDate() > 7 && x.getUTCDate() < 15; };
 
 const nice = (v) => {
   const p = 10 ** Math.floor(Math.log10(v || 1));
@@ -212,7 +293,10 @@ const nice = (v) => {
 };
 
 // 하루 신규 CVE: 심각, 높음, 그 외를 쌓은 막대
-export function DailyChart({daily}) {
+export function DailyChart({daily: all, span}) {
+  const daily = all.slice(-span);
+  // 7일 평균. 집계 중인 마지막 날은 뺀다
+  const avg = daily.slice(0, -1).map((_, i) => { const k = all.length - span + i, w = all.slice(Math.max(0, k - 6), k + 1); return w.reduce((x, y) => x + y[1], 0) / w.length; });
   const [tip, setTip] = useState(null);
   const top = nice(Math.max(...daily.map((d) => d[1])));
   const gap = Math.ceil(daily.length / 6);
@@ -220,7 +304,7 @@ export function DailyChart({daily}) {
   const at = tip == null ? 0 : ((tip + 0.5) / daily.length) * 100;
   return (
     <div className="bars" onMouseLeave={() => setTip(null)}>
-      <div className="key"><span><i className="dot cr" />심각</span><span><i className="dot hi" />높음</span><span><i className="dot lo" />그 외, 미평가</span></div>
+      <div className="key"><span><i className="dot cr" />심각</span><span><i className="dot hi" />높음</span><span><i className="dot lo" />그 외, 미평가</span><span><i className="dash-ln" />7일 평균</span></div>
       <div className="plot">
         {[1, 0.5, 0].map((f) => <div key={f} className="grid" style={{bottom: `${f * 100}%`}}><em>{num(top * f)}</em></div>)}
         <div className="cols">
@@ -240,6 +324,8 @@ export function DailyChart({daily}) {
             );
           })}
         </div>
+        {daily.map((d, i) => patchDay(d[0]) ? <div key={d[0]} className="pday" style={{left: `${((i + 0.5) / daily.length) * 100}%`, bottom: `${(d[1] / top) * 100}%`}}>패치 화요일</div> : null)}
+        <svg className="avg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path vectorEffect="non-scaling-stroke" d={avg.map((v, i) => `${i ? 'L' : 'M'}${(((i + 0.5) / daily.length) * 100).toFixed(2)} ${(100 - (v / top) * 100).toFixed(2)}`).join('')} /></svg>
         {cur ? <div className={`tip ${at > 70 ? 'l' : at < 30 ? 'r' : ''}`} style={{left: `${at}%`}} aria-hidden="true">
           <b>{md(cur[0])}</b><dl><div><dt>전체</dt><dd>{num(cur[1])}</dd></div><div><dt><i className="dot cr" />심각</dt><dd>{num(cur[2])}</dd></div><div><dt><i className="dot hi" />높음</dt><dd>{num(cur[3])}</dd></div></dl></div> : null}
       </div>

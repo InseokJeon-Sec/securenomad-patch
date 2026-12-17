@@ -629,6 +629,16 @@ def build(today, since, st, kev, news, cve, epss, nvd):
     kevs = sorted((r for r in rows if r[10] & 1), key=lambda r: (r[11], r[0]), reverse=True)
     kev90 = [r for r in kevs if r[11] >= since]
     monthly = Counter(r[11][:7] for r in kevs)
+
+    def weekly(rs):  # 오늘로 끝나는 7일 묶음 12개, 오래된 것부터
+        out = [0] * 12
+        for r in rs:
+            w = (today - date.fromisoformat(r[11])).days // 7
+            if 0 <= w < 12:
+                out[11 - w] += 1
+        return out
+
+    top_vendors = [v for v, _ in Counter(r[2] for r in kevs if (today - date.fromisoformat(r[11])).days < 84).most_common(7)]
     ms, y, mo = [], today.year, today.month
     for _ in range(13):
         ms.append(f"{y}-{mo:02d}")
@@ -653,7 +663,8 @@ def build(today, since, st, kev, news, cve, epss, nvd):
         "daily": [[k, *v] for k, v in sorted(daily.items())],
         "priority": [sum(r[9] == p for r in recent) for p in (1, 2, 3, 4, 0)],
         "kevMonthly": [[m, monthly.get(m, 0)] for m in reversed(ms)],
-        "vendors": Counter(r[2] for r in kev90).most_common(8),
+        "kevWeeks": weekly(kevs),
+        "vendorWeeks": [[v, weekly([r for r in kevs if r[2] == v])] for v in top_vendors],
         "queue": queue, "fresh": fresh, "watch": watch[:8],
         "rising": [[round(d, 4), week[r[0]], r] for d, r in rising], "points": points,
         "severity": [sev[k] for k in ("C", "H", "M", "L", "N", "")],
