@@ -29,6 +29,8 @@ def problems(terms, reports):
         ids = [c for i in r["items"] for c in i["cves"]] + [x[0] for x in r["rest"]]
         if len(ids) != len(set(ids)):
             say("같은 CVE가 두 번 나옴")
+        if not 3 <= len(r["summary"]) <= 5:
+            say("summary는 대시보드 맨 위에 나오므로 3~5줄이어야 함")
         bad_ids = [c for c in ids if not CVE.match(c)]
         if bad_ids:
             say(f"CVE 번호 형식 {bad_ids}")
@@ -57,7 +59,7 @@ def export(dump, out):
         used = {t for i in r["items"] for t in i["terms"]} | {x[5] for x in r["rest"] if x[5]}
         dump(out / "reports" / f"{r['id']}.json", {**r, "termsMap": {k: terms[k] for k in terms if k in used}})
     dump(out / "reports" / "index.json", {
-        "reports": [{"id": r["id"], "date": r["date"], "from": r["from"], "to": r["to"], "title": r["title"],
+        "reports": [{"id": r["id"], "date": r["date"], "from": r["from"], "to": r["to"], "title": r["title"], "summary": r["summary"],
                      "names": [i["name"] for i in r["items"]],
                      "cves": [c for i in r["items"] for c in i["cves"]] + [x[0] for x in r["rest"]]} for r in reversed(reports)],
         "terms": terms})

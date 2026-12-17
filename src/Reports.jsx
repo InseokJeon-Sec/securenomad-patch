@@ -1,6 +1,9 @@
 import {Fragment, useEffect} from 'react';
-import {dueState, dueText, kday, md, today, useData} from './lib.js';
+import {dueState, dueText, kday, load, md, today, useData} from './lib.js';
 import {Ext, Wait} from './parts.jsx';
+
+// 대시보드 맨 위에 쓰이므로 미리 받아 화면이 밀리지 않게 한다
+load('reports/index.json').catch(() => {});
 
 // 글 안의 `코드`와 **강조**만 지원한다
 export const Txt = ({children}) => children.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((s, i) =>
@@ -102,12 +105,20 @@ export function Reports() {
   );
 }
 
-// 대시보드: 가장 최근 리포트 한 줄
+// 대시보드 맨 위: 최근 리포트의 결론과 대상 제품. 자세히 볼지 여기서 판단한다
 export function Latest() {
   const {data} = useData('reports/index.json');
   const r = data?.reports[0];
   if (!r) return null;
-  return <a className="latest" href={`#/reports/${r.id}`}><b>{r.date === today() ? '오늘의 리포트' : `${md(r.date)} 리포트`}</b><span>{r.title}</span><em>설명과 조치 방법 보기</em></a>;
+  const to = `#/reports/${r.id}`, more = r.cves.length;
+  return (
+    <section className="latest" aria-labelledby="h-rp">
+      <header><p><b>{r.date === today() ? '오늘의 리포트' : `${kday(r.date)} 리포트`}</b><span>{period(r)} 확인분, {more}건</span></p>
+        <h2 id="h-rp"><a href={to}>{r.title}</a></h2></header>
+      <ul>{r.summary.map((s) => <li key={s}><Txt>{s}</Txt></li>)}</ul>
+      <footer><p><b>자세히 다룬 제품</b> {r.names.join(' / ')}</p><a className="btn" href={to}>리포트 자세히 보기</a></footer>
+    </section>
+  );
 }
 
 // 상세: 이 CVE를 다룬 리포트

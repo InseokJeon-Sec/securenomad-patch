@@ -33,6 +33,8 @@ export default function Dashboard() {
   const t = d.totals, pr = d.priority, ok = d.sources.filter((s) => s.state === 'ok').length;
   return (
     <div className="dash">
+      <Latest />
+
       <div className="title">
         <div><h1>지금 조치할 취약점</h1>
           <p className="say">{v.now.length ? <>오늘 <b>{num(v.now.length)}건</b>이 새로 확인됐고</> : <>오늘 새로 확인된 것은 없고</>}, 3일 안에 조치 기한이 오는 취약점은 <b>{num(v.soon)}건</b>입니다.</p></div>
@@ -49,8 +51,6 @@ export default function Dashboard() {
             <Trend tone="t-cve" href="#/list?all=1&sort=pub" label="신규 CVE" values={v.cveWeeks} prev={v.cveWeeks.at(-2)} note="어제까지 7일" />
           </div></section>
       </div>
-
-      <Latest />
 
       <Fresh rows={v.fresh} queue={v.queue} />
 
