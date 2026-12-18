@@ -15,7 +15,7 @@ const USE = [
   ['CISA Vulnrichment', '악용 상태, 자동화 가능성, 기술적 영향(SSVC)', 'https://github.com/cisagov/vulnrichment'],
   ['FIRST EPSS', '30일 안에 악용될 확률 추정치', 'https://www.first.org/epss/'],
   ['NVD', 'NVD가 매긴 CVSS와 분석 상태', 'https://nvd.nist.gov/'],
-  ['SecureNomad News', '주간 보안 브리핑에서 다룬 CVE', 'https://wiki.securenomad.kr/news'],
+  ['SecureNomad News', '주간 보안 브리핑에서 다룬 CVE', 'https://news.securenomad.kr/'],
 ];
 
 export default function Criteria() {

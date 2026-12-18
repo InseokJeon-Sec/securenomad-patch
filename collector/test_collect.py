@@ -59,7 +59,7 @@ class Parsing(unittest.TestCase):
 
     def test_post(self):
         p = c.parse_post("2026-12-14-security-weekly-w50.md", "---\ntitle: 제목\n---\nCVE-2026-0342 CVE-2026-0342")
-        self.assertEqual(p["url"], "https://wiki.securenomad.kr/news/2026/12/14/security-weekly-w50")
+        self.assertEqual(p["url"], "https://news.securenomad.kr/2026/12/14/security-weekly-w50")
         self.assertEqual(p["cves"], ["CVE-2026-0342"])
         self.assertIsNone(c.parse_post("_template.md", ""))
 

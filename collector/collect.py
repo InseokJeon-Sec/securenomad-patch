@@ -20,8 +20,8 @@ OUT = ROOT / "public" / "data"
 WINDOW_DAYS = 90
 KST = timezone(timedelta(hours=9))
 UA = "PatchFirst/1.0 (+https://patch.securenomad.kr)"
-WIKI = "https://wiki.securenomad.kr"
-WIKI_REPO = "https://github.com/InseokJeon-Sec/securenomad-wiki.git"
+NEWS = "https://news.securenomad.kr"
+NEWS_REPO = "https://github.com/InseokJeon-Sec/securenomad-news.git"   # 2026-12 위키에서 분리
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}")
 CWE_KO = json.loads((Path(__file__).parent / "cwe_ko.json").read_text("utf-8"))
 
@@ -84,12 +84,12 @@ def get_kev(_prev):
 
 
 def get_news(_prev):
-    """위키 공개 저장소의 News 글에서 CVE 번호를 뽑아 글 주소와 잇는다."""
+    """News 공개 저장소의 news/ 글에서 CVE 번호를 뽑아 글 주소와 잇는다."""
     tmp = Path(tempfile.mkdtemp())
     try:
         git = ["git", "-c", "advice.detachedHead=false"]
         subprocess.run([*git, "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
-                        WIKI_REPO, str(tmp / "w")], check=True, timeout=180)
+                        NEWS_REPO, str(tmp / "w")], check=True, timeout=180)
         subprocess.run(["git", "-C", str(tmp / "w"), "sparse-checkout", "set", "news"],
                        check=True, timeout=180)
         items, posts = defaultdict(list), []
@@ -116,7 +116,7 @@ def parse_post(name, raw):
     fm = re.match(r"^---\r?\n(.*?)\r?\n---", raw, re.S)
     t = re.search(r"^title:\s*(.+?)\s*$", fm.group(1), re.M) if fm else None
     return {"title": t.group(1).strip("'\"") if t else slug, "date": f"{y}-{mo}-{d}",
-            "url": f"{WIKI}/news/{y}/{mo}/{d}/{slug}", "cves": sorted(set(CVE_RE.findall(raw)))}
+            "url": f"{NEWS}/{y}/{mo}/{d}/{slug}", "cves": sorted(set(CVE_RE.findall(raw)))}
 
 
 def get_cve(prev, wanted, since):
