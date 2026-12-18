@@ -502,6 +502,8 @@ aside .dim{font-size:13.5px}
 .rp-t th button{border:0;background:none;padding:0;text-align:left;font-weight:620;color:var(--link);display:flex;gap:9px}
 .rp-t th button:hover{text-decoration:underline;text-underline-offset:3px}
 .rp-t i,.rp-item h2 i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink3);font-weight:640}
+.rp-carry .ids{display:flex;flex-wrap:wrap;gap:0 10px;font-weight:400;font-size:13px;margin-top:2px}
+.rp-from{display:block;font-size:13.5px;margin-top:3px}
 .rp-rest th .id{display:block;font-weight:400;font-size:13.5px}
 .rp-item{border-top:1px solid var(--line2);padding-top:26px;scroll-margin-top:64px}
 .rp-item:focus{outline:none}

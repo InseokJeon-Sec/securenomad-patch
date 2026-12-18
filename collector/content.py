@@ -38,7 +38,17 @@ def problems(terms, reports):
             missing = [f for f in ("name", "line", "fix", "what", "who", "do", "check", "terms", "src") if not i.get(f)]
             if missing:
                 say(f"{i['name']}: {missing} 비어 있음")
-        for d in [i.get("due") for i in r["items"]] + [x[4] for x in r["rest"]]:
+        carry = r.get("carry", [])
+        names = {x["file"] for x in reports}
+        for c in carry:
+            if not c.get("name") or not c.get("note") or not c.get("cves"):
+                say(f"이어서 볼 항목에 name, note, cves가 비어 있음: {c.get('name')}")
+            if c.get("report") and c["report"] not in names:
+                say(f"이어서 볼 항목이 없는 리포트를 가리킴: {c['report']}")
+            bad_c = [x for x in c.get("cves", []) if not CVE.match(x) or x in ids]
+            if bad_c:
+                say(f"이어서 볼 항목의 CVE가 잘못됐거나 본문과 겹침: {bad_c}")
+        for d in [i.get("due") for i in r["items"]] + [x[4] for x in r["rest"]] + [c.get("due") for c in carry]:
             if d and not DAY.match(d):
                 say(f"기한 형식 {d}")
         for t in [t for i in r["items"] for t in i["terms"]] + [x[5] for x in r["rest"] if x[5]]:

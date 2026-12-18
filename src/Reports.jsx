@@ -71,12 +71,21 @@ export function Report({id}) {
         </section>
       ))}
 
-      {r.rest.length ? <section><h2>함께 확인할 취약점 {r.rest.length}건</h2>
+      {r.rest?.length ? <section><h2>함께 확인할 취약점 {r.rest.length}건</h2>
         <div className="scroll"><table className="plain rp-t rp-rest">
           <thead><tr><th scope="col">제품</th><th scope="col">무엇이 문제인가</th><th scope="col">조치</th><th scope="col">KEV 조치 기한</th></tr></thead>
           <tbody>{r.rest.map(([c, name, what, act, due]) => (
             <tr key={c}><th scope="row">{name}<a className="id" href={`#/${c}`}>{c}</a></th><td><Txt>{what}</Txt></td><td><Txt>{act}</Txt></td><td><Due d={due} /></td></tr>))}</tbody></table></div>
         {restTerms.some((k) => !shown.has(k)) ? <div className="rp-terms"><h3>관련 지식</h3><div>{restTerms.filter((k) => !shown.has(k)).map((k) => <Term key={k} t={r.termsMap[k]} open />)}</div></div> : null}
+      </section> : null}
+
+      {r.carry?.length ? <section><h2>이어서 볼 조치 기한</h2>
+        <p className="dim">지난 리포트와 그 전에 나온 항목 중 아직 기한이 남았거나 막 지난 것입니다. 기한이 가까운 순서입니다.</p>
+        <div className="scroll"><table className="plain rp-t rp-carry">
+          <thead><tr><th scope="col">제품</th><th scope="col">할 일</th><th scope="col">KEV 조치 기한</th></tr></thead>
+          <tbody>{[...r.carry].sort((a, b) => a.due.localeCompare(b.due)).map((c) => (
+            <tr key={c.name}><th scope="row">{c.name}<span className="ids">{c.cves.map((x) => <a key={x} className="id" href={`#/${x}`}>{x}</a>)}</span></th>
+              <td><Txt>{c.note}</Txt>{c.report ? <a className="rp-from" href={`#/reports/${c.report}`}>{md(c.report)} 리포트</a> : null}</td><td><Due d={c.due} /></td></tr>))}</tbody></table></div>
       </section> : null}
 
       <section className="rp-note"><h2>참고</h2><ul>{r.note.map((x) => <li key={x}><Txt>{x}</Txt></li>)}<li>이 리포트는 AI가 공개 자료를 모아 쓴 초안을 바탕으로 합니다. 업데이트 전에 벤더 권고 원문으로 버전을 확인해 주세요.</li></ul>

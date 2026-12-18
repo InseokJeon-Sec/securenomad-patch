@@ -360,5 +360,11 @@
 "df414690e2c23742": "Veeam Service Provider Console에 대체 경로 또는 채널을 이용한 인증 우회 취약점이 있어, 인증되지 않은 공격자가 관리 대상 에이전트로 위장해 해당 에이전트의 자격 증명을 얻을 수 있습니다.",
 "47accaef5ef90931": "Claris FileMaker Server 사용자 제어 키를 이용한 인가 우회 취약점",
 "2ebbbcc1cc16f956": "FileMaker Server Web Publishing Engine에 인가 우회 취약점이 있어, 확장 권한 헤더가 포함된 요청이 비활성화된 'Custom Web Publishing with XML' 설정을 우회하고 XML Web Publishing 인터페이스에 접근할 수 있었습니다. 이 취약점은 FileMaker Server 26.0.3 버전에서 해결됐습니다.",
-"3066d791485599aa": "Claris FileMaker Server에 인가 우회 취약점이 있어, 확장 권한 헤더가 포함된 요청이 비활성화된 'Custom Web Publishing with XML' 설정을 우회하고 XML Web Publishing 인터페이스에 접근할 수 있습니다."
+"3066d791485599aa": "Claris FileMaker Server에 인가 우회 취약점이 있어, 확장 권한 헤더가 포함된 요청이 비활성화된 'Custom Web Publishing with XML' 설정을 우회하고 XML Web Publishing 인터페이스에 접근할 수 있습니다.",
+"f47357034078a143": "Barracuda Email Security Gateway OS 명령 주입 취약점",
+"1c38b1148e84894c": "Barracuda Email Security Gateway(ESG)에 OS 명령 주입 취약점이 있어, 웹 인터페이스에 접근할 수 있는 인증되지 않은 원격 공격자가 임의의 운영체제 명령을 실행할 수 있습니다. 공격에 성공하면 장비의 root 권한을 얻을 수 있습니다.",
+"b85c24ae2c90307d": "Ping Identity PingAM 금지 입력 목록 불완전 취약점",
+"96b3133d023258ed": "Ping Identity PingAM에 금지 입력 목록이 불완전한 취약점이 있어, 공격자가 예약된 계정과 같은 사용자 이름으로 가입해 의도하지 않은 높은 권한을 일시적으로 얻을 수 있습니다. 보안 설정을 강화하지 않은 기본 상태로 직접 설치해 운영하면서 최상위 realm에 셀프 가입을 열어 둔 경우가 해당하며, PingIDM이나 ForgeOps를 쓰는 일부 구성도 포함됩니다.",
+"f0af96f928880c44": "Drupal Core 인가 누락 취약점",
+"5481e9bdf352e336": "Drupal Core의 JSON:API 구성요소가 일부 데이터와 값에 대한 접근 제한을 충분히 적용하지 않는 인가 누락 취약점이 있습니다. 인증되지 않은 원격 공격자가 이를 악용해 원래 제한돼야 할 정보에 접근하고 노출할 수 있습니다."
 }

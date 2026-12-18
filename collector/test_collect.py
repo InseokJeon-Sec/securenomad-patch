@@ -158,6 +158,12 @@ class Content(unittest.TestCase):
         r["items"][0]["terms"] = ["nope"]
         self.assertEqual(len(content.problems(terms, [r])), 2)
 
+    def test_carry_checks(self):
+        terms, reports = content.load()
+        r = json.loads(json.dumps(reports[-1]))
+        r["carry"] = [{"name": "x", "note": "y", "cves": [r["items"][0]["cves"][0]], "due": "2026-1-1", "report": "nope"}]
+        self.assertEqual(len(content.problems(terms, [r])), 3)  # 없는 리포트, 본문과 겹친 CVE, 기한 형식
+
 
 if __name__ == "__main__":
     unittest.main()
