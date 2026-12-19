@@ -59,14 +59,21 @@ input[type=search]:hover{border-color:var(--line2)}
 input[type=search]:focus{background:var(--bg);border-color:var(--brand);outline:3px solid var(--tint);outline-offset:0}
 input::placeholder{color:var(--ink3);opacity:1}
 .top form{width:270px}
-.theme{background:none;border:0;border-radius:8px;color:var(--ink2);min-height:40px;padding:0 12px;white-space:nowrap}
+.theme{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--ink2);width:40px;height:40px;padding:0;flex:none}
 .theme:hover{background:var(--hover)}
 
 /* 다른 사이트로 나가는 링크 */
 .ext{position:relative}
 .ext svg{width:.7em;height:.7em;margin-left:.35em;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.7}
-.wiki{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;margin-left:8px;border:1px solid var(--line2);border-radius:20px;color:var(--ink2);font-size:14px;font-weight:560;white-space:nowrap}
-.wiki:hover{color:var(--link);border-color:var(--brand);background:var(--tint);text-decoration:none}
+/* SecureNomad 사이트 전환 (News · Patch First · Wiki 공통, 2026-12): 세 사이트 모두 오른쪽 위에 같은 모양. 지금 사이트는 채워서 표시 */
+.sn-sites{display:inline-flex;align-items:center;gap:2px;padding:3px;margin-left:8px;border:1px solid var(--line2);border-radius:999px;flex:none}
+.sn-sites a{padding:4px 12px;border-radius:999px;font-size:14px;font-weight:560;color:var(--ink2);white-space:nowrap}
+.sn-sites a:hover{background:var(--hover);color:var(--ink);text-decoration:none}
+.top .sn-sites{flex:none;order:0;gap:2px;margin-inline:8px 0}
+.top .sn-sites a,.top .sn-sites a[aria-current]{padding:4px 12px;border-radius:999px;font-size:14px;font-weight:560;color:var(--ink2);background:none}
+.top .sn-sites a:hover{background:var(--hover);color:var(--ink)}
+.top .sn-sites a[aria-current],.top .sn-sites a[aria-current]:hover{background:#1c2533;color:#fff;font-weight:650}
+[data-theme='dark'] .top .sn-sites a[aria-current],[data-theme='dark'] .top .sn-sites a[aria-current]:hover{background:#eaeff6;color:#11161f}
 
 /* 대시보드 격자 */
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
@@ -422,7 +429,7 @@ aside .dim{font-size:13.5px}
   main{padding-top:20px}
   .top{position:static}
   .top .wrap{flex-wrap:wrap;gap:0 8px;padding-top:8px;padding-bottom:6px}
-  .brand{flex:1;margin:0}.wiki{margin:0;min-height:34px;padding:0 11px;font-size:13.5px}.theme{padding:0 6px}
+  .brand{flex:1 1 0;min-width:0;margin:0;overflow:hidden}.top .sn-sites{margin:0}.theme{width:34px;height:34px}.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 9px;font-size:13px}
   .top nav{order:3;flex:1 0 100%;margin-inline:-6px}.top nav a{padding:8px 11px}
   .top form{order:2;width:100%;flex:1 0 100%;margin:4px 0 6px}
   .dash{gap:12px}.dash>.w3{grid-column:span 12}
@@ -547,7 +554,7 @@ aside .dim{font-size:13.5px}
 @media(max-width:380px){
   .status .funnel b{font-size:17px}.status .f-now b{font-size:21px}
   .top .wrap{gap:0 4px}.brand{margin-right:0;font-size:16px;gap:6px}.brand img{width:22px;height:22px}
-  .funnel svg{inset:54px 0 64px!important;height:calc(100% - 118px)!important}.wiki{padding:0 10px;font-size:13px;margin-left:0}.theme{padding:0 7px;font-size:14px}
+  .funnel svg{inset:54px 0 64px!important;height:calc(100% - 118px)!important}.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 7px;font-size:12.5px}.theme{width:36px;height:36px}
 }
 @media print{
   .top,.foot,.print,.crumb,.skip{display:none}
@@ -557,3 +564,6 @@ aside .dim{font-size:13.5px}
   .rp-do,.term,tr{break-inside:avoid}h2,h3{break-after:avoid}
 }
 
+
+/* 아주 좁은 화면: 방패만 남기고 사이트 이름은 사이트 전환에서 보여 준다 (세 사이트 공통) */
+@media (max-width:400px){.brand .site{display:none}.brand img{flex:none}}
