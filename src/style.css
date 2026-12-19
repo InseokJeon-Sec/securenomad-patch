@@ -44,22 +44,24 @@ main{padding-block:28px 64px;min-height:70vh}
 
 /* 머리 */
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
-.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:750;font-size:18px;letter-spacing:-.03em;white-space:nowrap;margin-right:18px}
-.brand a{display:flex;align-items:center;gap:9px;min-height:40px;color:var(--ink);border-radius:8px}
+/* 상단 메뉴는 News·Wiki(Docusaurus)와 같은 규격: 화면 전체 폭, 좌우 16px, 높이 60px, 방패 32px, 글자 16px, 메뉴 간격 12px (2026-12-19) */
+.top .wrap{display:flex;align-items:center;gap:0;min-height:60px;max-width:none;padding-inline:16px}
+.brand{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:normal;white-space:nowrap;margin-right:16px}
+.brand a{display:flex;align-items:center;gap:16px;min-height:40px;color:var(--ink);border-radius:8px}
+.brand img{width:32px;height:32px}
 .brand a:hover{color:var(--link);text-decoration:none}
-.brand .home{color:var(--ink2);font-weight:560}
+.brand .home{color:var(--ink2);font-weight:600}
 .brand i{font-style:normal;font-weight:400;color:var(--line2)}
 .top nav{display:flex;gap:2px;flex:1}
-.top nav a{color:var(--ink2);padding:7px 13px;border-radius:8px;white-space:nowrap;font-weight:520}
-.top nav a:hover{background:var(--hover);text-decoration:none}
-.top nav a[aria-current]{color:var(--ink);background:var(--w4);font-weight:640}
+.top nav a{color:var(--ink);padding:6px 12px;border-radius:8px;white-space:nowrap;font-size:16px;font-weight:500}
+.top nav a:hover{color:var(--link);text-decoration:none}
+.top nav a[aria-current]{color:var(--link);font-weight:500}
 input[type=search]{background:var(--soft);border:1px solid transparent;border-radius:10px;min-height:40px;padding:0 14px;width:100%}
 input[type=search]:hover{border-color:var(--line2)}
 input[type=search]:focus{background:var(--bg);border-color:var(--brand);outline:3px solid var(--tint);outline-offset:0}
 input::placeholder{color:var(--ink3);opacity:1}
-.top form{width:270px}
-.theme{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--ink2);width:40px;height:40px;padding:0;flex:none}
+.top form{width:270px;margin-right:4px}
+.theme{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--ink2);width:32px;height:32px;padding:0;flex:none;margin-left:12px}
 .theme:hover{background:var(--hover)}
 
 /* 다른 사이트로 나가는 링크 */
@@ -429,7 +431,7 @@ aside .dim{font-size:13.5px}
   main{padding-top:20px}
   .top{position:static}
   .top .wrap{flex-wrap:wrap;gap:0 8px;padding-top:8px;padding-bottom:6px}
-  .brand{flex:1 1 0;min-width:0;margin:0;overflow:hidden}.top .sn-sites{margin:0}.theme{width:34px;height:34px}.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 9px;font-size:13px}
+  .brand{flex:1 1 0;min-width:0;margin:0;overflow:hidden}.top .sn-sites{margin:0}.theme{margin-left:8px}.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 9px;font-size:13px}
   .top nav{order:3;flex:1 0 100%;margin-inline:-6px}.top nav a{padding:8px 11px}
   .top form{order:2;width:100%;flex:1 0 100%;margin:4px 0 6px}
   .dash{gap:12px}.dash>.w3{grid-column:span 12}
@@ -553,8 +555,8 @@ aside .dim{font-size:13.5px}
 }
 @media(max-width:380px){
   .status .funnel b{font-size:17px}.status .f-now b{font-size:21px}
-  .top .wrap{gap:0 4px}.brand{margin-right:0;font-size:16px;gap:6px}.brand img{width:22px;height:22px}
-  .funnel svg{inset:54px 0 64px!important;height:calc(100% - 118px)!important}.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 7px;font-size:12.5px}.theme{width:36px;height:36px}
+  .top .wrap{gap:0 4px}.brand{margin-right:0;font-size:16px;gap:6px}
+  .funnel svg{inset:54px 0 64px!important;height:calc(100% - 118px)!important}.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 7px;font-size:12.5px}
 }
 @media print{
   .top,.foot,.print,.crumb,.skip{display:none}
