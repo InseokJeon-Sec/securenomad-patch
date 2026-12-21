@@ -9,7 +9,8 @@ load('reports/index.json').catch(() => {});
 export const Txt = ({children}) => children.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((s, i) =>
   s[0] === '`' ? <code key={i}>{s.slice(1, -1)}</code> : s.startsWith('**') ? <strong key={i}>{s.slice(2, -2)}</strong> : <Fragment key={i}>{s}</Fragment>);
 
-const Due = ({d}) => <span className={`due-left ${dueState(d)}`}><b>{md(d)} {dueText(d)}</b></span>;
+// KEV가 아닌 항목은 조치 기한이 없다
+const Due = ({d}) => (d ? <span className={`due-left ${dueState(d)}`}><b>{md(d)} {dueText(d)}</b></span> : <span className="dim">KEV 아님</span>);
 const period = (r) => (r.from === r.to ? kday(r.from) : `${kday(r.from)} ~ ${kday(r.to)}`);
 
 const Term = ({t, open}) => (
