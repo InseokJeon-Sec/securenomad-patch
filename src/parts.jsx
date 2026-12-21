@@ -140,7 +140,7 @@ export function Fresh({rows, queue, fetchedAt}) {
             <p>{fetchedAt ? `마지막 수집은 ${kst(fetchedAt)}입니다. ` : ''}수집이 끝나면 오늘 확인된 취약점이 여기에 나옵니다.</p></div>
         ) : (
           <div className="fresh-none"><b>{PERIOD[tab]} 새로 확인된 {pri ? `${PRI[pri].name} 등급` : ''} 취약점이 없습니다</b>
-            <p>하루 네 번 새로 수집합니다. 다른 기간이나 아래 조치 기한을 확인해 주세요.</p></div>
+            <p>2시간마다 새로 수집합니다. 다른 기간이나 아래 조치 기한을 확인해 주세요.</p></div>
         )}
         {next.length ? <><h4>이어서 챙길 조치 기한</h4><ul>{next.map((r) => <FreshRow key={r.id} r={r} t={t} />)}</ul></> : null}
         {list.length > MAX ? <a className="more" href={`#/list?seen=${tab}${pri ? `&pri=${pri}` : ''}`}>{PERIOD[tab]} {num(list.length)}건 모두 보기</a> : null}

@@ -13,7 +13,7 @@
 | `content/` | 수동으로 쓰는 요약 리포트(`reports/`)와 관련 지식(`terms.json`) |
 | `collector/content.py` | 리포트 검사와 내보내기. 잘못된 내용이 있으면 배포를 멈춘다 |
 | `src/` | 화면 (React, Vite) |
-| `.github/workflows/deploy.yml` | 하루 4회 자동 수집·배포 (07:17, 13:17, 19:17, 01:17 KST) |
+| `.github/workflows/deploy.yml` | 2시간마다 자동 수집·배포 (매 홀수 시 17분 KST, 07:17 실행 때만 `status` 브랜치에 기록). GitHub 예약은 몇 시간씩 늦을 수 있다 |
 
 수집 결과(`public/data/`)와 직전 데이터(`.cache/`)는 저장소에 올리지 않는다. 매번 GitHub Actions에서 만들어 배포한다.
 

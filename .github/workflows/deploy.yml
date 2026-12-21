@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:              # UTC. 정각은 지연·누락이 잦아 피한다
-    - cron: '17 22 * * *'      # 07:17 KST (이때만 수집 기록도 남긴다)
-    - cron: '17 4,10,16 * * *' # 13:17, 19:17, 01:17 KST
+    - cron: '17 22 * * *'          # 07:17 KST (이때만 수집 기록도 남긴다)
+    - cron: '17 0-20/2 * * *'      # 09:17부터 05:17 KST까지 2시간마다
   workflow_dispatch:
 
 permissions:
