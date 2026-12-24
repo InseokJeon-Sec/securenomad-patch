@@ -42,6 +42,20 @@ class Confirmed(unittest.TestCase):
         self.assertEqual(c.confirmed("E", 3, "", "2026-12-10", seen, True, t), "")
 
 
+class DeltaHours(unittest.TestCase):
+    def hours(self, day, t):
+        from datetime import datetime
+        return [h.hour for h in c.delta_hours(day, datetime.fromisoformat(t))]
+
+    def test_same_day(self):
+        self.assertEqual(self.hours("2026-12-23", "2026-12-23T13:54:00+00:00"), [13, 12, 11, 10, 9])
+        self.assertEqual(self.hours("2026-12-23", "2026-12-23T02:10:00+00:00"), [2, 1])
+
+    def test_fell_back_to_yesterday(self):
+        # 오늘 전체 압축본이 아직 없어 전날 것을 쓸 때는 전날 23시 변경분부터 본다
+        self.assertEqual(self.hours("2026-12-23", "2026-12-24T00:26:00+00:00"), [23, 22, 21, 20, 19])
+
+
 class Parsing(unittest.TestCase):
     def test_main_cvss_order(self):
         s = [{"src": "NVD", "ver": "3.1", "score": 5}, {"src": "CNA", "ver": "4.0", "score": 8},

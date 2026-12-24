@@ -569,3 +569,6 @@ aside .dim{font-size:13.5px}
 
 /* 아주 좁은 화면: 방패만 남기고 사이트 이름은 사이트 전환에서 보여 준다 (세 사이트 공통) */
 @media (max-width:400px){.brand .site{display:none}.brand img{flex:none}}
+
+/* 사이트 전환이 네 개가 되어(Control 추가) 아주 좁은 화면에서는 더 줄인다 */
+@media (max-width:360px){.top .sn-sites a,.top .sn-sites a[aria-current]{padding:3px 5px;font-size:11.5px}}

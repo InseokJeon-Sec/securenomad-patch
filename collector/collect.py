@@ -149,11 +149,7 @@ def get_cve(prev, wanted, since):
                 if r:
                     items[cid] = r
         # 당일 변경분: 자정 이후 누적이므로 가장 최근 것 하나면 된다
-        t = now()
-        for back in range(0, 5):
-            h = t - timedelta(hours=back)
-            if h.strftime("%Y-%m-%d") != day or h.hour == 0:
-                break
+        for h in delta_hours(day, now()):
             u = (f"https://github.com/CVEProject/cvelistV5/releases/download/"
                  f"cve_{day}_{h:%H}00Z/{day}_delta_CVEs_at_{h:%H}00Z.zip")
             try:
@@ -173,6 +169,18 @@ def get_cve(prev, wanted, since):
         return {"asOf": as_of, "items": items}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def delta_hours(day, t):
+    """당일 변경분을 찾아볼 시각(최근 것부터). 오늘 전체 압축본이 아직 안 나와 전날 것으로
+    물러났으면 그날 23시 변경분부터 본다. 그래야 전날 하루치 변경이 빠지지 않는다."""
+    h = min(t.replace(minute=0, second=0, microsecond=0),
+            datetime.fromisoformat(f"{day}T23:00:00+00:00"))
+    out = []
+    while len(out) < 5 and h.strftime("%Y-%m-%d") == day and h.hour != 0:
+        out.append(h)
+        h -= timedelta(hours=1)
+    return out
 
 
 def cve_files(z):
