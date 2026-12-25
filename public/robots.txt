@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://patch.securenomad.kr/sitemap.xml
