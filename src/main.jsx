@@ -69,8 +69,8 @@ function App() {
           <nav className="sn-sites" aria-label="SecureNomad 사이트">
             <a href="https://news.securenomad.kr/">News</a>
             <a href="https://patch.securenomad.kr/" aria-current="page">Patch First</a>
-            <a href="https://wiki.securenomad.kr/">Wiki</a>
             <a href="https://control.securenomad.kr/">Control</a>
+            <a href="https://wiki.securenomad.kr/">Wiki</a>
           </nav>
           <button className="theme" type="button" onClick={toggleTheme}
             aria-label={theme === 'dark' ? '밝게 보기' : '어둡게 보기'} title={theme === 'dark' ? '밝게 보기' : '어둡게 보기'}>

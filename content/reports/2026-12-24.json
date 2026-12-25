@@ -5,12 +5,12 @@
  "from": "2026-12-24",
  "to": "2026-12-24",
  "asOf": "2026-12-24 10:00",
- "scope": "CISA가 미국 시간 12월 23일 KEV에 올린 4건(Movable Type 2건, Quantum CatDV 2건)을 자세히 다뤘습니다. 오늘 아침 09:25 수집에서 어제 하루치 새 CVE가 빠지는 문제가 있어, CVE Program의 12월 23일 변경분을 직접 확인해 새로 우선 등급에 해당하는 28건을 찾았습니다. 그중 기업이나 개발 환경에서 쓰일 만한 7건을 표로 정리했고, 이 28건은 다음 수집부터 사이트에 나타납니다.",
+ "scope": "CISA가 미국 시간 12월 23일 KEV에 올린 4건(Movable Type 2건, Quantum CatDV 2건)을 자세히 다뤘습니다. 오늘 아침 09:25 수집에서 어제 하루치 새 CVE가 빠지는 문제가 있어, CVE Program의 12월 23일 변경분을 직접 확인했습니다. 새로 우선 등급에 오른 16건과, 이미 우선 등급이던 항목 중 이번에 실제 악용 관측 기록이 붙은 것을 함께 보고 기업이나 개발 환경에서 쓰일 만한 7건을 표로 정리했습니다. (12월 25일 정정: ArangoDB, Dagu, nginxWebUI, MeterSphere는 새로 오른 것이 아니라 11월 19일부터 이미 우선 등급이었습니다.)",
  "summary": [
   "CISA가 미국 시간 12월 23일 KEV에 **Movable Type**과 **Quantum CatDV** 2건씩, 모두 4건을 올렸습니다. 조치 기한은 연휴 중인 12월 26일(토)입니다.",
   "Movable Type은 설치가 끝난 뒤 지우지 않은 **설치 마법사**(`mt-wizard.cgi`)로 로그인 없이 서버 명령이 실행되는 결함입니다. 업데이트가 어렵다면 이 파일만 지워도 막힙니다.",
   "CatDV는 로그인 없이 관리자 계정을 만들 수 있는 결함으로, 실제로 관리자 계정을 만들어 들어온 사고가 확인됐습니다. **10.8.1**로 올리고 낯선 관리자 계정을 확인해 주세요.",
-  "KEV 외에는 ArangoDB, Dagu처럼 **이미 악용이 관측된 오픈소스 서버**와 Keras 같은 AI 라이브러리가 새로 우선 등급에 올랐습니다.",
+  "KEV 외에는 Keras 같은 AI 라이브러리와 MCP 서버가 새로 우선 등급에 올랐고, 이미 우선 등급이던 ArangoDB·Dagu에는 **실제 악용 관측 기록**이 붙었습니다.",
   "ServiceNow·iOS(내일 기한)와 PAN-OS(오늘 기한)는 아래 \"이어서 볼 조치 기한\"에서 확인하세요."
  ],
  "items": [
@@ -270,8 +270,8 @@
   }
  ],
  "note": [
-  "**수집 문제 안내**: 오늘 09:25 수집은 CVE Program이 오늘 치 전체 자료를 올리기 직전에 돌아, 어제 하루 동안 공개·변경된 CVE가 사이트에 반영되지 않았습니다. 수집기를 고쳤고, 다음 수집부터 위 표의 7건을 포함한 28건이 오늘 날짜로 나타납니다.",
-  "새 우선 28건 중 나머지는 TOTOLINK·D-Link·TRENDnet·GL.iNet 공유기와 카메라 10건, ThinkPHP·DedeCMS·Weaver E-cology·FineReport·OpenSNS·YiShaAdmin·Fumeng Cloud 같은 중국 업무용 소프트웨어(대부분 예전에 알려진 결함에 이번에 CVE가 붙은 것), Nextworld ScanWorkX, npm 패키지 find-process입니다.",
+  "**수집 문제 안내**: 오늘 09:25 수집은 CVE Program이 오늘 치 전체 자료를 올리기 직전에 돌아, 어제 하루 동안 공개·변경된 CVE가 사이트에 반영되지 않았습니다. 수집기를 고쳤고, 다음 수집부터 새 우선 16건이 오늘 날짜로 나타납니다.",
+  "새 우선 16건 중 표에 넣지 않은 것은 TOTOLINK·D-Link·TRENDnet·GL.iNet 공유기와 카메라 10건, Nextworld ScanWorkX, npm 패키지 find-process입니다. ThinkPHP·DedeCMS·Weaver E-cology·FineReport·OpenSNS·YiShaAdmin·Fumeng Cloud 같은 중국 업무용 소프트웨어는 이미 우선 등급이던 항목에 기록만 바뀐 것입니다.",
   "Oracle Database(Oracle24Shell)와 NGINX HTTP/2는 여전히 EPSS가 높지만 KEV에는 아직 오르지 않았습니다.",
   "조치 기한은 미국 연방기관에 적용되는 날짜입니다. 국내 조직에는 의무가 아니지만, 공격이 이미 진행 중이라는 신호로 보시면 됩니다."
  ],
