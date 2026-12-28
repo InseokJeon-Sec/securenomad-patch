@@ -469,5 +469,21 @@
 "757d57a529e17de0": "Tenda FH1201 웹 서버 httpd getwebuserpwd 부적절한 인증",
 "6face82828edd602": "Tenda FH1201 1.2.0.19(946)에서 취약점이 발견됐습니다. 웹 서버 구성요소인 /bin/httpd 파일의 getwebuserpwd 함수가 영향을 받으며, mitPASSWORD 인자를 조작하면 부적절한 인증으로 이어집니다. 원격으로 공격할 수 있습니다. 공격 코드가 공개돼 악용될 수 있습니다.",
 "80bdca59a53e394e": "TOTOLINK N350RT NTP 설정 cstecgi.cgi getNtpCfg 범위 밖 쓰기",
-"c43b2e91985ddcf9": "TOTOLINK N350RT 9.3.5u.6466_B20250825에서 보안 결함이 발견됐습니다. NTP 설정 구성요소인 /cgi-bin/cstecgi.cgi 파일의 getNtpCfg 함수가 영향을 받으며, server 인자를 조작하면 범위 밖 쓰기가 일어납니다. 원격으로 공격할 수 있습니다. 공격 코드가 공개돼 공격에 쓰일 수 있습니다."
+"c43b2e91985ddcf9": "TOTOLINK N350RT 9.3.5u.6466_B20250825에서 보안 결함이 발견됐습니다. NTP 설정 구성요소인 /cgi-bin/cstecgi.cgi 파일의 getNtpCfg 함수가 영향을 받으며, server 인자를 조작하면 범위 밖 쓰기가 일어납니다. 원격으로 공격할 수 있습니다. 공격 코드가 공개돼 공격에 쓰일 수 있습니다.",
+"70ad9231943a7f17": "ServiceNow AI Platform의 샌드박스 탈출",
+"7ce56b9d6ed14bd1": "ServiceNow는 ServiceNow AI 플랫폼에서 발견된 원격 코드 실행 취약점을 해결했습니다. 이 취약점으로 인증되지 않은 사용자가 특정 상황에서 ServiceNow 플랫폼 안에서 코드를 실행할 수 있습니다. ServiceNow는 호스팅 인스턴스에 보안 업데이트를 배포해 이 취약점을 해결했습니다. 자체 설치 고객과 파트너에게도 관련 보안 업데이트를 제공했습니다. 또한 안내한 패치와 패밀리 릴리스에서 이 취약점이 해결되었으며, 호스팅·자체 설치 고객과 파트너가 이용할 수 있습니다. 현재 ServiceNow 인스턴스를 노린 악용은 알지 못합니다. 아직 적용하지 않았다면 해당 업데이트를 곧바로 적용하거나 수정된 릴리스로 업그레이드할 것을 권고합니다.",
+"fa2f4a18b554866b": "Dragonball: virtio-blk의 길이 검증 누락으로 게스트에서 호스트로 VM 탈출",
+"b6e01e215735c825": "Kata Containers는 컨테이너처럼 동작하는 경량 가상 머신(VM)의 오픈소스 구현입니다. 3.x 계열에서 Kata Containers의 Dragonball virtio-blk 에뮬레이션은 게스트가 넘긴 버퍼 길이가 매핑된 게스트 메모리 안에 있는지 확인하지 않습니다. 게스트 커널을 장악한 공격자는 root 권한으로 도는 호스트 shim에서 범위 밖 읽기·쓰기를 일으켜, 게스트에서 호스트로 탈출하고 노드에서 root로 코드를 실행할 수 있습니다. 4.0.0이 수정 버전으로 표시돼 있습니다.",
+"3b24ab72f1e11d7e": "MintHCM 4.3.6 미만 다른 사용자의 비밀번호 재설정 토큰을 통한 계정 탈취",
+"41eacd02c79d9747": "MintHCM 4.3.6 미만의 AuthController::resetForgetPassword()에 비밀번호 복구 취약점이 있어, 인증되지 않은 공격자가 관계없는 유효 토큰을 넣어 아무 계정의 비밀번호나 재설정할 수 있습니다. 공격자는 자기 계정의 재설정 토큰을 받은 뒤 username=admin과 함께 /api/reset_forget_password에 보내 관리자 계정을 탈취할 수 있습니다.",
+"c74d36190689551e": "Monoscope 0.6.32 미만 chart_data_shot query_sql 매개변수를 통한 SQL 인젝션",
+"90f07419e6b4edf8": "Monoscope 0.6.32 미만의 인증 없는 GET /chart_data_shot 엔드포인트에 SQL 인젝션 취약점이 있어, 원격 공격자가 query_sql 매개변수로 임의 SQL을 실행할 수 있습니다. 조작한 SQL이 매개변수화 없이, project_id 범위 제한도 없이 실행되므로 모든 테넌트의 로그, 스팬, 지표 등 데이터를 읽을 수 있습니다.",
+"d2a50d478db8fc1c": "DrayTek Vigor2960 apmupload mainfunction.cgi doAPMUpload 명령 주입",
+"823fb273f945e11c": "DrayTek Vigor2960 1.5.1.6에서 취약점이 확인됐습니다. apmupload 처리기 구성요소인 mainfunction.cgi 파일의 doAPMUpload 함수가 영향을 받으며, 조작하면 명령 주입으로 이어집니다. 원격으로 공격할 수 있습니다. 공격 코드가 공개돼 악용될 수 있습니다. 1.5.1.7로 업그레이드할 것을 권장하며, 해당 구성요소를 업그레이드하는 것이 좋습니다. 벤더 설명: \"1.5.1.6은 2960의 최신 버전이 아니며, 최신 버전에서 여러 보안 문제가 수정됐습니다.\"",
+"9fe05ddb8cd0e232": "Landray OA treexml.tmpl을 통한 인증 없는 원격 코드 실행",
+"aa92cf1bd75c39bd": "Landray OA의 /data/sys-common/treexml.tmpl 엔드포인트에 인증 없는 원격 코드 실행 취약점이 있습니다. 이 엔드포인트는 인증 없이 서버 측 빈을 고르는 s_bean 매개변수를 받습니다. s_bean을 ruleFormulaValidate로 정하면 script 매개변수가 수식 검증 엔진에서 Java 코드로 평가됩니다. 인증되지 않은 원격 공격자가 조작한 POST 요청을 보내 애플리케이션 서버 프로세스 권한으로 임의 Java 코드와 운영체제 명령을 실행할 수 있습니다. Shadowserver Foundation이 2026-06-26(UTC)에 처음 악용 증거를 관측했습니다.",
+"a679d3f3e6344733": "BiJetSoft BIOS Report 인증 로그인 유지 쿠키 u.class 하드코딩된 키",
+"09a9f5c8fc8c9839": "BiJetSoft BIOS Report 6.1 B20240815/7.0 B20260212에서 취약점이 발견됐습니다. 인증 로그인 유지(Remember-Me) 쿠키 처리기 구성요소인 bios/platform/common/f/u.class 파일의 알 수 없는 함수가 영향을 받으며, 조작하면 하드코딩된 암호 키를 쓰게 됩니다. 원격으로 공격할 수 있습니다. 공격 코드가 공개돼 악용될 수 있습니다. 벤더에 미리 알렸지만 아무 응답이 없었습니다.",
+"e0dba960dc840666": "Govee Home Android 앱 7.6.21까지 하드코딩된 JWT 비밀키를 통한 계정 탈취",
+"fec78cd3e2eb4801": "Govee Home Android 앱(com.govee.home) 7.6.21까지는 app2.govee.com 클라우드 API가 받는 세션 토큰의 HS256 서명 비밀키를 앱 안에 넣어 두어, 인증되지 않은 원격 공격자가 아무 계정의 유효한 세션을 위조할 수 있습니다. 공개된 앱 패키지에서 비밀키를 꺼낸 공격자는 임의의 accountId로 토큰을 서명할 수 있고, 계정 ID가 작은 순차 정수라 위조 토큰으로 계정을 탈취하고 전체 사용자의 이메일 주소, 기기 목록(Wi-Fi SSID 포함), 자동화에 저장된 집 GPS 좌표를 수집할 수 있습니다. 위조 토큰을 토큰 갱신 엔드포인트에서 진짜 60일 세션으로 바꿔 피해자의 기기를 공유하는 데도 쓸 수 있습니다. Govee는 2026년 11월 5일 서버 측 수정을 배포했고, 그 뒤로는 위조 토큰이 거부됩니다."
 }
