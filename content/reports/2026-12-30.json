@@ -1,0 +1,398 @@
+{
+ "id": "2026-12-30",
+ "date": "2026-12-30",
+ "title": "연말 KEV 7건, SonicWall SMA1000과 세 번째 Movable Type 결함은 내일까지",
+ "from": "2026-12-28",
+ "to": "2026-12-30",
+ "asOf": "2026-12-30 14:40",
+ "scope": "지난 리포트(12월 28일 11:11 수집분) 뒤부터 오늘 11:44 수집분까지 새로 오른 59건(즉시 7건, 우선 52건)을 봤습니다. 즉시 등급 7건은 모두 다뤘고(6건은 자세히, Rocket Terminal Emulator는 표), 우선 등급 중 업무용 8건을 표로 정리했습니다. 나머지는 Template Toolkit 묶음과 공유기 등이라 참고에 요약했습니다.",
+ "summary": [
+  "CISA가 미국 시간 12월 28·29일 KEV에 **7건**을 올렸습니다. 조치 기한이 **내일(12/31)**과 **1월 1일**로 아주 짧습니다.",
+  "내일 기한: 원격 접속 장비 **SonicWall SMA1000**의 관리 API 인증 우회(12.4.3-04052로), 한 달 새 세 번째로 악용된 **Movable Type** 코드 주입(9.3.3 등으로)입니다.",
+  "1월 1일 기한: 사내 자산관리 **GLPI**와 플러그인, W3C가 실제로 뚫린 **Nu Html Checker**, 냉동·공조 감시 장비 **CAREL boss**입니다. 대부분 몇 달 전 수정판이 있으니 **버전 확인과 침해 흔적 확인**을 함께 하셔야 합니다.",
+  "그 밖에 Perl 템플릿 엔진 **Template Toolkit**에서 20건이 한꺼번에 공개됐습니다. Bugzilla 등 Perl 웹 프로그램을 운영한다면 3.107로 올려 주세요."
+ ],
+ "items": [
+  {
+   "name": "SonicWall SMA1000",
+   "cves": [
+    "CVE-2026-152654"
+   ],
+   "due": "2026-12-31",
+   "score": 9.8,
+   "line": "관리 콘솔 REST API 인증 우회로 설정 열람·변경, SSH가 열려 있으면 장비 장악",
+   "fix": "12.4.3-04052 (platform-hotfix)",
+   "what": [
+    "SMA1000은 기업이 원격 근무자에게 사내 접속을 제공하는 SSL VPN 장비입니다. 관리 콘솔의 REST API에 다른 경로로 들어가 인증을 건너뛸 수 있어, 로그인하지 않은 공격자가 장비 설정을 읽고 보안 설정을 바꿀 수 있습니다. 장비에 SSH로 닿을 수 있으면 운영체제까지 장악할 수 있습니다.",
+    "SonicWall은 12월 17일 수정판을 내면서 공격 시도가 의심된다고 밝혔고, CISA는 12월 28일 KEV에 올렸습니다. SMA1000은 올해 7월에도 제로데이 두 건이 몇 주 동안 악용돼 악성코드가 심어진 적이 있습니다.",
+    "Shadowserver는 인터넷에 노출된 SMA1000을 약 400대로 집계했습니다."
+   ],
+   "who": [
+    "SMA 1000 시리즈(6210, 7210, 8200v, 모든 하이퍼바이저)에서 12.4.3-03670 이하를 포함한 12.4.x 펌웨어.",
+    "관리 인터페이스(보통 8443 포트)가 인터넷이나 넓은 사내망에 열려 있으면 위험이 큽니다. SMA 100 시리즈는 이 결함의 대상이 아닙니다."
+   ],
+   "do": [
+    "12.4.3-04052(platform-hotfix) 이상으로 올립니다. MySonicWall 포털에서 받습니다.",
+    "업데이트 뒤 관리자 계정 비밀번호와 장비에 저장된 연동 계정(LDAP, RADIUS 등) 비밀번호를 바꾸는 것을 검토합니다."
+   ],
+   "hold": [
+    "관리 인터페이스 접근을 관리자 전용 IP로만 허용하고, SSH는 꺼 두거나 같은 방식으로 막습니다. SonicWall 권고에도 우회 조치가 있다고 표시돼 있습니다."
+   ],
+   "check": [
+    "장비 설정 변경 이력과 관리자 계정 목록에 모르는 변경이 있는지 봅니다.",
+    "관리 API로 들어온 낯선 IP의 요청, 평소 없던 SSH 로그인을 확인합니다.",
+    "VPN 사용자 인증 설정(인증 서버, 다중 인증)이 바뀌지 않았는지 확인합니다. 공격자는 설정을 바꿔 다음 침투 통로를 만들 수 있습니다."
+   ],
+   "terms": [
+    "sslvpn",
+    "mgmt",
+    "triage"
+   ],
+   "src": [
+    [
+     "SonicWall 권고 SNWLID-2026-0024",
+     "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024"
+    ],
+    [
+     "BleepingComputer (공격 의심, 노출 규모)",
+     "https://bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks"
+    ]
+   ]
+  },
+  {
+   "name": "Six Apart Movable Type (세 번째 결함)",
+   "cves": [
+    "CVE-2026-139968"
+   ],
+   "due": "2026-12-31",
+   "score": 9.8,
+   "line": "로그인 없이 Perl 코드 실행, 한 달 새 세 번째로 악용된 Movable Type 결함",
+   "fix": "9.3.3, 9.0.13, 8.8.9 / Premium 2.21",
+   "what": [
+    "Movable Type에서 로그인하지 않은 공격자가 임의의 Perl 코드를 실행할 수 있는 결함입니다. 12월 22일 수정판에서 고쳐졌고, Six Apart는 24일 이 결함도 공격받고 있다고 공지를 고쳤습니다. CISA는 12월 28일 KEV에 올렸습니다.",
+    "12월 1일 설치 마법사 결함(CVE-2026-125615), 22일 Data API 결함(CVE-2026-144980)에 이어 한 달 동안 세 번째입니다. 공격자가 이 제품을 계속 파고 있으니 다음 공지까지 지켜봐야 할 자산으로 분류하는 것이 좋습니다."
+   ],
+   "who": [
+    "직접 설치해 운영하는 Movable Type·Movable Type Advanced 9.3.3, 9.0.13, 8.8.9 미만, Premium 2.21 미만.",
+    "12월 1일 수정판(9.3.2 등)으로 패치한 사이트도 해당합니다. 지원이 끝난 옛 버전은 수정판이 없습니다."
+   ],
+   "do": [
+    "9.3.3, 9.0.13, 8.8.9(Premium 2.21) 이상으로 올립니다. 이 버전에서 Data API 결함도 함께 고쳐집니다.",
+    "지원이 끝난 버전은 지원 버전으로 옮기거나, 사이트를 정적 파일로 내보내고 관리 프로그램은 외부에서 막는 방식을 검토합니다."
+   ],
+   "hold": [
+    "업데이트 전까지 Movable Type의 CGI 파일(`mt*.cgi`) 전체를 사내 IP에서만 열리게 막습니다. 공개 페이지가 정적 파일이면 방문자에게는 영향이 없습니다."
+   ],
+   "check": [
+    "Movable Type 폴더와 게시 폴더에 12월 이후 생긴 낯선 CGI·PHP·Perl 파일이 있는지 봅니다.",
+    "웹 서버 로그에서 외부 IP가 `mt*.cgi`로 보낸 POST 요청을 확인합니다.",
+    "Movable Type 관리자 계정과 플러그인 목록에 모르는 항목이 있는지 확인합니다."
+   ],
+   "terms": [
+    "webshell",
+    "triage"
+   ],
+   "src": [
+    [
+     "Movable Type 9.3.3 릴리스 공지",
+     "https://movabletype.org/news/2026/12/mt-933-released.html"
+    ],
+    [
+     "Oflight 취약점 다이제스트(12월 24일, 악용 확인)",
+     "https://www.oflight.co.jp/en/columns/vulnerability-digest-2026-12-24"
+    ]
+   ]
+  },
+  {
+   "name": "GLPI와 GenericObject 플러그인",
+   "cves": [
+    "CVE-2020-15175",
+    "CVE-2026-52728"
+   ],
+   "due": "2027-01-01",
+   "score": 8.9,
+   "line": "보호 파일을 지워 관리자 세션 탈취(옛 결함), 플러그인 코드 주입과 엮어 로그인 없이 코드 실행",
+   "fix": "GLPI 9.5.2 이상(현재 지원 버전 권장) / GenericObject 2.14.15",
+   "what": [
+    "GLPI는 사내 IT 자산과 헬프데스크를 관리하는 오픈소스 프로그램입니다. CVE-2020-15175는 2020년에 고쳐진 옛 결함으로, 로그인 없이 파일 폴더를 보호하는 설정 파일을 지워 세션 파일을 읽고 관리자 세션을 훔칠 수 있습니다.",
+    "CVE-2026-52728은 자산 유형을 직접 만드는 GenericObject 플러그인의 결함입니다. 유형 이름이 PHP 파일에 그대로 들어가 코드가 실행됩니다. 원래는 권한이 필요하지만, CISA는 별도의 권한 검사 약점과 엮어 로그인 없이 코드를 실행한 사례가 관측됐다고 적었습니다.",
+    "CISA는 두 건을 12월 29일 KEV에 함께 올렸습니다. GLPI 측도 12월 플러그인 보안 공지에서 GenericObject 업데이트를 가장 앞에 두었습니다."
+   ],
+   "who": [
+    "GLPI 9.5.2 미만(2020년 이전 버전). 이런 옛 버전이 아직 있다면 다른 결함도 많이 남아 있습니다.",
+    "GenericObject 플러그인 2.12.0~2.14.14를 쓰는 모든 GLPI. 관리 화면 > 설정 > 플러그인에서 버전을 확인합니다."
+   ],
+   "do": [
+    "GLPI를 현재 지원되는 버전(11.0.x 또는 10.0.x 최신)으로 올립니다.",
+    "GenericObject를 2.14.15 이상으로 올리고, 같은 공지에 있는 다른 플러그인 업데이트도 함께 적용합니다."
+   ],
+   "hold": [
+    "GLPI를 인터넷에 열어 둘 이유가 없다면 사내망·VPN에서만 열리게 합니다.",
+    "업데이트 전까지 GenericObject 플러그인을 비활성화하는 방법도 있습니다(사용자 정의 자산 화면이 멈추므로 업무 영향 확인)."
+   ],
+   "check": [
+    "GLPI `files` 폴더의 `.htaccess`가 남아 있는지, 웹에서 `/files/` 경로가 열리지 않는지 확인합니다.",
+    "GenericObject 폴더와 `locales` 아래에 최근 바뀐 PHP 파일이 있는지 봅니다.",
+    "관리자 계정의 낯선 로그인과 새로 생긴 API 토큰·계정을 확인합니다. GLPI에 연동된 LDAP·메일 계정 비밀번호 교체도 검토합니다."
+   ],
+   "terms": [
+    "itsm",
+    "webshell"
+   ],
+   "src": [
+    [
+     "GenericObject 권고 (CVE-2026-52728)",
+     "https://github.com/pluginsGLPI/genericobject/security/advisories/GHSA-6r3j-74pf-v7q5"
+    ],
+    [
+     "GLPI 권고 (CVE-2020-15175)",
+     "https://github.com/glpi-project/glpi/security/advisories/GHSA-rm52-jx9h-rwcp"
+    ]
+   ]
+  },
+  {
+   "name": "Nu Html Checker (vnu, HTML 검사기)",
+   "cves": [
+    "CVE-2026-161211"
+   ],
+   "due": "2027-01-01",
+   "score": 9.8,
+   "line": "웹 서비스로 띄운 검사기에 악성 스키마를 넘겨 로그인 없이 명령 실행, W3C가 실제로 뚫림",
+   "fix": "26.12.22",
+   "what": [
+    "Nu Html Checker는 W3C 공식 HTML 검사기 뒤에서 도는 오픈소스 프로그램입니다. 웹 서비스로 띄우면 요청에 담긴 스키마 주소를 그대로 내려받아 처리하는데, 함께 들어 있는 옛 Saxon 9.1이 스키마 안의 Java 호출을 허용해 로그인 없이 서버 명령을 실행하거나 파일을 읽을 수 있습니다.",
+    "공격자는 12월 19일 이 결함으로 W3C의 공개 검사기에 들어간 뒤 약 32시간 동안 내부 인프라로 이동했습니다. 수정판은 그 뒤인 22일에 나왔고, CISA는 29일 KEV에 올렸습니다.",
+    "회사 안에서 웹 접근성·표준 검사용으로 자체 검사기를 띄워 둔 경우가 많고, CI 파이프라인에 Docker 이미지로 들어가 있기도 합니다."
+   ],
+   "who": [
+    "26.12.22 미만을 웹 서비스로 띄운 경우: `vnu.war`, `nu.validator.servlet.Main`, 공식 Docker 이미지, npm `vnu-jar`를 서버로 쓰는 경우.",
+    "개발자가 자기 PC에서 명령줄로만 쓰는 경우는 해당하지 않습니다. 다만 외부 입력을 스키마로 넘기는 서비스는 해당합니다."
+   ],
+   "do": [
+    "26.12.22 이상으로 올립니다. Docker 이미지는 새 태그로 다시 받아 배포합니다.",
+    "CI나 사내 도구 안에 들어간 `vnu-jar` 버전을 의존성 목록에서 확인합니다."
+   ],
+   "hold": [
+    "바로 올릴 수 없으면 검사기 서비스를 외부와 사내 일반 대역에서 막고, 앞단에서 `schema`·`preset` 매개변수가 담긴 요청을 차단합니다."
+   ],
+   "check": [
+    "검사기 서버 로그에서 외부 주소를 가리키는 `schema` 매개변수가 담긴 요청을 찾습니다.",
+    "검사기 실행 계정으로 셸·다운로드 명령이 실행됐는지, 그 서버의 SSH 키와 자격 증명이 다른 곳에 쓰였는지 확인합니다. W3C 사고에서 공격자는 SSH 키로 이동했습니다."
+   ],
+   "terms": [
+    "triage"
+   ],
+   "src": [
+    [
+     "프로젝트 권고 (GHSA-h42g-x9f9-rgvr)",
+     "https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr"
+    ],
+    [
+     "Cloud Security Alliance (W3C 침해 정리)",
+     "https://labs.cloudsecurityalliance.org/research/csa-research-note-nu-html-checker-rce-w3c-breach-20261223-cs/"
+    ]
+   ]
+  },
+  {
+   "name": "CAREL boss (냉동·공조 감시 장치)",
+   "cves": [
+    "CVE-2026-149358"
+   ],
+   "due": "2027-01-01",
+   "score": 9.3,
+   "line": "내장 서비스 계정의 예측 가능한 비밀번호로 로그인해 설정값·경보 조작",
+   "fix": "Service Pack 1.15.0 (boss mini는 SP 1.15.0 hotfix 20260501)",
+   "what": [
+    "CAREL boss는 매장·창고·데이터센터의 냉동·공조 설비를 감시하는 장치입니다. 내장된 특권 서비스 계정의 비밀번호를 예측할 수 있어, 웹 관리 화면에 닿는 공격자가 관리자 권한으로 로그인할 수 있습니다.",
+    "CAREL은 12월 21일 권고에서 11월에 실제 악용을 관측했다고 밝혔습니다. 수정판은 이미 4~5월에 나와 있었으니, 그 사이 업데이트하지 않은 장비가 공격받은 셈입니다. CISA는 12월 29일 KEV에 올렸습니다.",
+    "공격자는 설정값·일정·경보를 바꿔 냉동·공조 감시를 방해할 수 있습니다. 식품·의약품 보관이나 서버실 냉각에 쓰는 곳이라면 실제 피해로 이어질 수 있습니다."
+   ],
+   "who": [
+    "boss, boss one, boss micro의 Service Pack 1.15.0 이전, boss mini의 hotfix 20260501 이전.",
+    "시설팀이나 설비 업체가 원격 점검용으로 인터넷에 열어 둔 장비(보통 8443 포트)가 가장 위험합니다."
+   ],
+   "do": [
+    "CAREL KSA 포털에서 Service Pack 1.15.0(boss mini는 hotfix 20260501)을 받아 적용합니다. 설비 업체를 통해 관리 중이면 업체에 적용을 요청합니다.",
+    "업데이트 전에 현재 설정과 로그를 보관합니다. 업데이트가 이미 들어온 공격자를 내보내지는 않습니다."
+   ],
+   "hold": [
+    "관리 화면을 인터넷에서 막고, 원격 점검은 VPN이나 허용한 IP로만 하게 합니다."
+   ],
+   "check": [
+    "11월 이후 관리 화면 로그인 기록, 특히 서비스 계정으로 들어온 기록을 확인합니다.",
+    "설정값·일정·경보 설정이 바뀌지 않았는지 정상 기준과 비교합니다."
+   ],
+   "terms": [
+    "ot",
+    "triage"
+   ],
+   "src": [
+    [
+     "Security Boulevard (CAREL 권고 26073, 출시일)",
+     "https://securityboulevard.com/2026/12/daily-ot-security-news-december-25-2026/"
+    ],
+    [
+     "Rescana (CAREL 권고 정리)",
+     "https://www.rescana.com/post/carel-boss-cve-2026-149358-predictable-service-account-credentials-exploited-upgrade-now"
+    ]
+   ]
+  }
+ ],
+ "rest": [
+  [
+   "CVE-2026-155261",
+   "Rocket Terminal Emulator Web (RTE Web·WDM)",
+   "로그인 없이 서버를 프록시로 삼아 원래 닿을 수 없는 내부망에 TCP 연결. KEV 등재",
+   "10.3.1.5 이상으로 업데이트. 메인프레임 접속용 웹 에뮬레이터라면 외부 노출 차단",
+   "2026-12-31",
+   null
+  ],
+  [
+   "CVE-2026-155556",
+   "Template Toolkit (Perl 템플릿 엔진)",
+   "EVAL_PERL을 꺼 두어도 템플릿에서 Perl 코드 실행 등 20건이 한꺼번에 공개",
+   "3.107 이상으로 업데이트(배포판 libtemplate-perl 갱신 확인). Bugzilla 등 의존 프로그램 점검",
+   "",
+   "ssti"
+  ],
+  [
+   "CVE-2026-161281",
+   "ArangoDB",
+   "쓰기 권한만 있는 사용자가 작업(tasks) 기능으로 서버 파일을 읽고 쓰기. CVE-2026-161269는 공개키로 관리자 토큰 위조",
+   "3.12.11 이상으로 업데이트(지난주 표의 인증 우회도 같은 버전에서 수정)",
+   "",
+   null
+  ],
+  [
+   "CVE-2026-108172",
+   "Docusnap Server (IT 문서화)",
+   "로그인 없이 조작한 스냅숏을 보내 서버 명령 실행",
+   "15.0.528.26302 이상(14.x는 14.0.2895.26300 이상)으로 업데이트",
+   "",
+   "deser"
+  ],
+  [
+   "CVE-2026-154786",
+   "Open WebUI (자체 설치형 AI 플랫폼)",
+   "도구 서버를 켠 상태에서 악성 페이지를 미리보기하면 터미널 API로 코드 실행",
+   "0.13.5 이상으로 업데이트. 터미널 연결 권한이 있는 사용자 점검",
+   "",
+   null
+  ],
+  [
+   "CVE-2026-160309",
+   "Easypanel (서버 관리 패널)",
+   "명령 주입·권한 검사 누락 등 5건, 공개 PoC 있음, 벤더 무응답",
+   "수정판이 없으니 관리 패널을 외부에서 막고 대체 도구 검토",
+   "",
+   "cmdinj"
+  ],
+  [
+   "CVE-2026-160185",
+   "HestiaCP (웹 호스팅 패널)",
+   "FTP 경로 설정으로 서버 명령 실행",
+   "1.10.6 이상으로 업데이트",
+   "",
+   "cmdinj"
+  ],
+  [
+   "CVE-2026-161180",
+   "Borg Backup Server",
+   "백업 계획 설정에 명령을 넣어 백업 대상 서버에서 root로 실행",
+   "2.94.1 이상으로 업데이트. 일반 사용자의 manage_plans 권한 점검",
+   "",
+   null
+  ]
+ ],
+ "carry": [
+  {
+   "name": "F5 AI Guardrails·AI Red Team, WhatsApp (Android)",
+   "cves": [
+    "CVE-2026-144435",
+    "CVE-2026-23871"
+   ],
+   "due": "2026-12-23",
+   "report": "2026-12-18",
+   "note": "기한이 지난 지 일주일이라 다음 리포트부터 뺍니다. F5는 10.160.5.1 이상, WhatsApp은 2.26.17.4 이상"
+  },
+  {
+   "name": "Palo Alto Networks PAN-OS",
+   "cves": [
+    "CVE-2026-0342"
+   ],
+   "due": "2026-12-24",
+   "report": "2026-12-18",
+   "note": "기한이 지났습니다. SAML 인증을 쓰면 12.2.4-h5, 12.1.11-h1, 11.2.16-h4, 11.1.16-h8, 10.2.18-h16 이상"
+  },
+  {
+   "name": "ServiceNow AI Platform, Apple iOS·iPadOS",
+   "cves": [
+    "CVE-2026-138442",
+    "CVE-2026-145459"
+   ],
+   "due": "2026-12-25",
+   "report": "2026-12-23",
+   "note": "기한이 지났습니다. 자체 설치 ServiceNow는 KB3241765 패치(7월 결함 CVE-2026-6875도 함께 해결), iPhone·iPad는 27.3.1"
+  },
+  {
+   "name": "Movable Type(앞선 두 결함), Quantum CatDV",
+   "cves": [
+    "CVE-2026-125615",
+    "CVE-2026-144980",
+    "CVE-2026-156441",
+    "CVE-2026-156442"
+   ],
+   "due": "2026-12-26",
+   "report": "2026-12-24",
+   "note": "기한이 지났습니다. Movable Type은 위 본문의 9.3.3 등으로 세 결함이 함께 해결됩니다. CatDV는 10.8.1"
+  },
+  {
+   "name": "Grafana, Adobe Experience Manager, Liferay, Chrome",
+   "cves": [
+    "CVE-2025-4123",
+    "CVE-2025-54249",
+    "CVE-2024-25608",
+    "CVE-2024-3157"
+   ],
+   "due": "2026-12-30",
+   "report": "2026-12-17",
+   "note": "오늘까지입니다. 모두 실제 악용이 확인된 항목입니다"
+  },
+  {
+   "name": "Acronis Backup (cPanel & WHM 플러그인)",
+   "cves": [
+    "CVE-2026-152079",
+    "CVE-2026-152070"
+   ],
+   "due": "2027-01-01",
+   "report": "2026-12-21",
+   "note": "1.9.3.1039 이상. 웹 호스팅 서버만 해당"
+  },
+  {
+   "name": "WP Rocket, ServiceNow 7월 결함",
+   "cves": [
+    "CVE-2026-125812",
+    "CVE-2026-6875"
+   ],
+   "due": "",
+   "report": "2026-12-28",
+   "note": "KEV는 아니지만 실제 공격이 보고된 항목입니다. WP Rocket 3.24.2 이상, ServiceNow는 12월 패치까지"
+  }
+ ],
+ "note": [
+  "우선 등급 52건 중 표에 넣지 않은 것은 Template Toolkit 나머지 19건(모두 3.107에서 수정), Easypanel 나머지 4건, GL.iNet·TRENDnet·D-Link·TOTOLINK·Four-Faith 공유기와 카메라, Smart Meter Gateway 기본 관리자 계정, Panabit 게이트웨이, 그리고 brook-web, goshs, esm.sh, Platypush, Kotori, Magic, agent-orchestrator, Geode Server 같은 오픈소스 도구와 npm 패키지(node-git-lib, libreoffice-convert)입니다.",
+  "Template Toolkit 20건은 대부분 '템플릿을 쓸 수 있는 사람'이 코드를 실행하는 문제라, 외부 사용자가 템플릿을 올리거나 고칠 수 있는 서비스에서 특히 중요합니다.",
+  "12월 21일 기한(Mitel) 항목은 일주일이 지나 이 표에서 뺐습니다.",
+  "조치 기한은 미국 연방기관에 적용되는 날짜입니다. 국내 조직에는 의무가 아니지만, 공격이 이미 진행 중이라는 신호로 보시면 됩니다."
+ ],
+ "src": [
+  [
+   "CISA KEV 카탈로그",
+   "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+  ],
+  [
+   "Template Toolkit 권고 (CVE-2026-155556)",
+   "https://github.com/cpan-authors/Template2/security/advisories/GHSA-8373-2hvw-wg7w"
+  ]
+ ]
+}
